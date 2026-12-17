@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>题目五 · 连续内存分配与碎片问题验证</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #111c31;
+      --panel-2: #16233d;
+      --line: #2a3b5c;
+      --text: #e8eefc;
+      --muted: #9fb0cc;
+      --accent: #67e8f9;
+      --accent-2: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background:
+        radial-gradient(1100px 520px at 85% -10%, rgba(103, 232, 249, .16), transparent 60%),
+        radial-gradient(900px 460px at 5% 0%, rgba(167, 139, 250, .14), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 22px 64px; }
+    .kicker {
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.2; margin: 0 0 10px; }
+    .sub { color: var(--muted); font-size: 17px; margin: 0 0 26px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border: 1px solid rgba(103,232,249,.35);
+      background: rgba(103,232,249,.08); border-radius: 999px;
+      color: var(--accent); font-size: 13px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px #34d399; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 26px; }
+    .card {
+      background: linear-gradient(180deg, rgba(22,35,61,.92), rgba(17,28,49,.92));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+    }
+    .card h2 { font-size: 16px; margin: 0 0 10px; color: #fff; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    ul.clean { list-style: none; margin: 0; padding: 0; }
+    ul.clean li { padding: 6px 0; border-bottom: 1px dashed rgba(159,176,204,.18); font-size: 14px; }
+    ul.clean li:last-child { border-bottom: 0; }
+    .role { color: var(--accent); font-size: 12px; margin-left: 6px; }
+    .soon {
+      margin-top: 26px; padding: 18px; border-radius: 16px;
+      border: 1px solid var(--line); background: rgba(17,28,49,.65);
+    }
+    .soon h2 { margin: 0 0 8px; font-size: 16px; }
+    .soon p { margin: 0; color: var(--muted); font-size: 14px; }
+    code { background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 6px; }
+    footer { margin-top: 30px; color: #6f82a4; font-size: 12px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="kicker">汕头大学 · 操作系统原理课内实践</div>
+    <h1>题目五<br />连续内存分配与碎片问题验证</h1>
+    <p class="sub">研究问题：空闲内存总量足够时，为什么一次连续内存申请仍可能失败？</p>
+    <span class="badge"><span class="dot"></span>Day 1 最小页面已上线</span>
+
+    <section class="grid">
+      <article class="card">
+        <h2>模型参数</h2>
+        <ul class="clean">
+          <li>内存总长：<strong>640</strong>（地址 0–639）</li>
+          <li>初始状态：一整块空闲区 <code>[0, 640)</code></li>
+          <li>操作：<code>alloc</code> / <code>free</code>，每组 ≤ 20 步</li>
+          <li>策略：首次适应 / 最佳适应</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>五人分工</h2>
+        <ul class="clean">
+          <li>崔清剑<span class="role">角色四</span>　释放合并 · 统稿</li>
+          <li>杨涵<span class="role">角色一</span>　模型与不变量</li>
+          <li>孔晴<span class="role">角色二</span>　首次适应</li>
+          <li>聂君羽<span class="role">角色三</span>　最佳适应</li>
+          <li>邓海锋<span class="role">角色五</span>　演示与部署</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>三组输入</h2>
+        <ul class="clean">
+          <li>常规对照：两策略从第 7 步开始分岔</li>
+          <li>碎片致失败：第 7 步“总量够、最大块不够”</li>
+          <li>三种合并：仅左 / 仅右 / 两侧各一次</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="soon">
+      <h2>完整交互演示</h2>
+      <p>下一阶段将在此页接入：输入操作序列、切换策略、单步执行、重置、带地址布局、四项指标与失败原因。当前为 Day 1 最小页面，用于验证线上地址可访问。</p>
+    </section>
+
+    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · 更新于 2026-12-17</footer>
+  </main>
+</body>
+</html>

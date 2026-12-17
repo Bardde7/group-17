@@ -1,0 +1,55 @@
+{
+  "total": 640,
+  "groups": [
+    {
+      "id": "regular",
+      "name": "常规对照",
+      "description": "两策略在第 7 步开始产生布局差异；第 9 步释放 A2 时合并形态也不同。",
+      "ops": [
+        { "op": "alloc", "id": "A1", "size": 200 },
+        { "op": "alloc", "id": "A2", "size": 200 },
+        { "op": "alloc", "id": "A3", "size": 100 },
+        { "op": "alloc", "id": "A4", "size": 140 },
+        { "op": "free", "id": "A1" },
+        { "op": "free", "id": "A3" },
+        { "op": "alloc", "id": "A5", "size": 80 },
+        { "op": "alloc", "id": "A6", "size": 110 },
+        { "op": "free", "id": "A2" }
+      ]
+    },
+    {
+      "id": "fragmentation",
+      "name": "碎片致失败",
+      "description": "第 7 步申请 A6（90）失败：空闲总量 90 足够，但最大空闲块只有 80。",
+      "ops": [
+        { "op": "alloc", "id": "A1", "size": 200 },
+        { "op": "alloc", "id": "A2", "size": 100 },
+        { "op": "alloc", "id": "A3", "size": 200 },
+        { "op": "alloc", "id": "A4", "size": 60 },
+        { "op": "free", "id": "A2" },
+        { "op": "alloc", "id": "A5", "size": 90 },
+        { "op": "alloc", "id": "A6", "size": 90 },
+        { "op": "alloc", "id": "A7", "size": 80 },
+        { "op": "free", "id": "A5" }
+      ]
+    },
+    {
+      "id": "merges",
+      "name": "覆盖三种合并",
+      "description": "第 8 步仅左合并，第 10 步仅右合并，第 11 步两侧合并。",
+      "ops": [
+        { "op": "alloc", "id": "A1", "size": 100 },
+        { "op": "alloc", "id": "A2", "size": 100 },
+        { "op": "alloc", "id": "A3", "size": 100 },
+        { "op": "alloc", "id": "A4", "size": 100 },
+        { "op": "alloc", "id": "A5", "size": 100 },
+        { "op": "alloc", "id": "A6", "size": 140 },
+        { "op": "free", "id": "A1" },
+        { "op": "free", "id": "A2" },
+        { "op": "free", "id": "A5" },
+        { "op": "free", "id": "A4" },
+        { "op": "free", "id": "A3" }
+      ]
+    }
+  ]
+}
