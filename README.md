@@ -61,6 +61,7 @@ python verify_ops.py
 
 ## 6. 演示地址
 
-Day 1 最小页面：<https://bardde7.github.io/group-17/>
+- **Cloudflare Pages（主）**：<https://group-17-topic5.pages.dev/>
+- **GitHub Pages（备用）**：<https://bardde7.github.io/group-17/>
 
 Day 1 先以最小页面确认线上地址可访问；完整交互页（输入序列、切换策略、单步执行、重置、带地址布局、四项指标、失败原因）在后续迭代中接入。
