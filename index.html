@@ -59,6 +59,7 @@
     ul.clean li { padding: 6px 0; border-bottom: 1px dashed rgba(159,176,204,.18); font-size: 14px; }
     ul.clean li:last-child { border-bottom: 0; }
     .role { color: var(--accent); font-size: 12px; margin-left: 6px; }
+    .ops-count { color: var(--accent); font-weight: 700; }
     .soon {
       margin-top: 26px; padding: 18px; border-radius: 16px;
       border: 1px solid var(--line); background: rgba(17,28,49,.65);
@@ -75,7 +76,7 @@
     <div class="kicker">汕头大学 · 操作系统原理课内实践</div>
     <h1>题目五<br />连续内存分配与碎片问题验证</h1>
     <p class="sub">研究问题：空闲内存总量足够时，为什么一次连续内存申请仍可能失败？</p>
-    <span class="badge"><span class="dot"></span>Day 1 最小页面已上线</span>
+    <span class="badge" id="data-status"><span class="dot"></span>正在读入 data/ops.json…</span>
 
     <section class="grid">
       <article class="card">
@@ -99,20 +100,50 @@
       </article>
       <article class="card">
         <h2>三组输入</h2>
-        <ul class="clean">
-          <li>常规对照：两策略从第 7 步开始分岔</li>
-          <li>碎片致失败：第 7 步“总量够、最大块不够”</li>
-          <li>三种合并：仅左 / 仅右 / 两侧各一次</li>
+        <ul class="clean" id="ops-list">
+          <li>正在读取 data/ops.json…</li>
         </ul>
       </article>
     </section>
 
     <section class="soon">
       <h2>完整交互演示</h2>
-      <p>下一阶段将在此页接入：输入操作序列、切换策略、单步执行、重置、带地址布局、四项指标与失败原因。当前为 Day 1 最小页面，用于验证线上地址可访问。</p>
+      <p>当前页面已能读入 <code>data/ops.json</code> 并打印 G1 / G2 / G3 三组步数。下一阶段将在此页接入：输入操作序列、切换策略、单步执行、重置、带地址布局、四项指标与失败原因。</p>
     </section>
 
-    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · 更新于 2026-12-17</footer>
+    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 2 已读入 ops.json</footer>
   </main>
+  <script>
+    const GROUP_NAMES = { G1: "常规对照", G2: "碎片致失败", G3: "覆盖三种合并" };
+
+    async function loadOps() {
+      const list = document.getElementById("ops-list");
+      const status = document.getElementById("data-status");
+      try {
+        const res = await fetch("data/ops.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const groups = await res.json();
+        if (!Array.isArray(groups)) throw new Error("顶层应为数组");
+        list.innerHTML = "";
+        for (const group of groups) {
+          const li = document.createElement("li");
+          const id = document.createElement("strong");
+          id.textContent = group.id;
+          const label = document.createTextNode(` ${GROUP_NAMES[group.id] || "未命名组"}：`);
+          const count = document.createElement("strong");
+          count.className = "ops-count";
+          count.textContent = `${Array.isArray(group.ops) ? group.ops.length : 0} 步`;
+          li.append(id, label, count);
+          list.appendChild(li);
+        }
+        status.innerHTML = `<span class="dot"></span>已读入 data/ops.json · ${groups.length} 组`;
+        console.log("ops.json loaded:", groups.map(g => `${g.id}:${g.ops.length} 步`).join(" / "));
+      } catch (err) {
+        list.textContent = `读取 data/ops.json 失败：${err.message}`;
+        status.textContent = "data/ops.json 读取失败";
+      }
+    }
+    loadOps();
+  </script>
 </body>
 </html>

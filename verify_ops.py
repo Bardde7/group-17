@@ -93,13 +93,13 @@ def merge_type_for_release(state: dict, start: int, length: int) -> tuple[str, i
 def apply(state: dict, op: dict, strategy: str) -> tuple[dict, bool, str, str]:
     """返回 (新状态, ok, reason, merge_type)。失败时状态不变。"""
     st = copy.deepcopy(state)
-    if op.get("op") == "alloc":
+    if op.get("type") == "alloc":
         size = op.get("size")
         oid = op.get("id")
         if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
             return st, False, "BAD_SIZE", "none"
         if not oid or oid in st["alloc"]:
-            return st, False, "BAD_ID", "none"
+            return st, False, "DUP_ID", "none"
         block = pick(st, size, strategy)
         if block is None:
             return st, False, "NO_FIT", "none"
@@ -109,7 +109,7 @@ def apply(state: dict, op: dict, strategy: str) -> tuple[dict, bool, str, str]:
         st["alloc"][oid] = {"start": block["start"], "len": size}
         st["free"] = sorted_free(st)
         return st, True, "OK", "none"
-    if op.get("op") == "free":
+    if op.get("type") == "free":
         oid = op.get("id")
         if oid not in st["alloc"]:
             return st, False, "DUP_FREE", "none"
@@ -134,7 +134,7 @@ def apply(state: dict, op: dict, strategy: str) -> tuple[dict, bool, str, str]:
 
 
 def run_group(group: dict) -> dict:
-    out = {"id": group["id"], "name": group["name"], "strategies": {}}
+    out = {"id": group["id"], "name": group.get("name", group["id"]), "strategies": {}}
     for strategy in ("first", "best"):
         st = initial_state()
         steps = []
@@ -170,15 +170,21 @@ def run_group(group: dict) -> dict:
 
 def main() -> None:
     data = json.loads(OPS_PATH.read_text(encoding="utf-8"))
-    assert data["total"] == TOTAL, data["total"]
+    if isinstance(data, dict):
+        assert data.get("total", TOTAL) == TOTAL, data.get("total")
+        groups = data.get("groups", [])
+    else:
+        groups = data
     lines: list[str] = []
-    for group in data["groups"]:
+    group_names = {"G1": "常规对照", "G2": "碎片致失败", "G3": "覆盖三种合并"}
+    for group in groups:
         result = run_group(group)
-        lines.append("=" * 24 + f" {group['id']} / {group['name']} " + "=" * 24)
+        name = group_names.get(group["id"], group.get("name", group["id"]))
+        lines.append("=" * 24 + f" {group['id']} / {name} " + "=" * 24)
         first_steps = result["strategies"]["first"]["steps"]
         best_steps = result["strategies"]["best"]["steps"]
-        alloc_ids = [op["id"] for op in group["ops"] if op["op"] == "alloc"]
-        free_ids = [op["id"] for op in group["ops"] if op["op"] == "free"]
+        alloc_ids = [op["id"] for op in group["ops"] if op["type"] == "alloc"]
+        free_ids = [op["id"] for op in group["ops"] if op["type"] == "free"]
         unique_ok = len(alloc_ids) == len(set(alloc_ids))
         refs_ok = all(fid in alloc_ids for fid in free_ids)
         lines.append(
@@ -219,18 +225,18 @@ def main() -> None:
         for strategy in ("first", "best"):
             lines.append(f"{strategy} 合并步: {result['strategies'][strategy]['merges']}")
         # 专项断言
-        if group["id"] == "fragmentation":
+        if group["id"] == "G2":
             for strategy in ("first", "best"):
                 step = result["strategies"][strategy]["steps"][6]  # A6 是第 7 步
                 assert not step["ok"] and step["reason"] == "NO_FIT"
                 assert step["metrics"]["freeTotal"] >= 90 > step["metrics"]["maxFree"]
             lines.append("碎片失败断言通过: 第 7 步 freeTotal=90, maxFree=80, 申请=90")
-        if group["id"] == "merges":
+        if group["id"] == "G3":
             for strategy in ("first", "best"):
                 mtypes = [m for _, m in result["strategies"][strategy]["merges"]]
                 assert sorted(mtypes) == ["both", "left", "right"], mtypes
             lines.append("三种合并断言通过: 仅左 / 仅右 / 两侧 各一次")
-        if group["id"] == "regular":
+        if group["id"] == "G1":
             assert diff_steps and diff_steps[0] == 7, diff_steps
             lines.append("策略差异断言通过: 第 7 步开始出现布局差异")
         lines.append("")
