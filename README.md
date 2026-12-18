@@ -33,12 +33,13 @@
 ```text
 .
 ├── README.md
-├── index.html          # 读入 data/ops.json 并显示三组步数
+├── index.html          # 读入 data/ops.json，按首次适应逐行列出台（优先 src/engine.js）
 ├── data/
 │   └── ops.json        # G1 常规对照 / G2 碎片致失败 / G3 覆盖三种合并
 ├── docs/
 │   ├── 初始假设.md
-│   └── Day2_页面读入截图.png
+│   ├── Day2_页面读入截图.png
+│   └── Day3_首次适应按步表.png
 └── verify_ops.py       # 三组输入的独立校验脚本（本地工具）
 ```
 
@@ -62,9 +63,11 @@ python -m http.server 8000
 python verify_ops.py
 ```
 
+页面会优先 `import ./src/engine.js`。仓库里尚未放入该文件时，页面使用临时兜底引擎，仍按 `data/ops.json` 实跑首次适应并按步显示；队友的 `src/` 五个文件到位后，页面会自动改用正式引擎。页面上不写死“第几步分岔”之类的结论数字，表格内容由引擎运行结果生成。
+
 ## 6. 演示地址
 
 - **Cloudflare Pages（主）**：<https://group-17-topic5.pages.dev/>
 - **GitHub Pages（备用）**：<https://bardde7.github.io/group-17/>
 
-Day 2 页面已能读入 `data/ops.json` 并显示 G1 / G2 / G3 三组步数；完整交互页（输入序列、切换策略、单步执行、重置、带地址布局、四项指标、失败原因）在后续迭代中接入。
+Day 3 页面已读入 `data/ops.json`，先用首次适应按步列出表：步、操作、结果、free 块表、alloc 表。Day 4 再加切换策略、单步执行、重置、带地址布局和四项指标。
