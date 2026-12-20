@@ -9,14 +9,13 @@
       color-scheme: dark;
       --bg: #0b1220;
       --panel: #111c31;
-      --panel-2: #16233d;
       --line: #2a3b5c;
       --text: #e8eefc;
       --muted: #9fb0cc;
       --accent: #67e8f9;
-      --accent-2: #a78bfa;
       --ok: #34d399;
       --fail: #f87171;
+      --free: #1f3554;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,18 +27,12 @@
         radial-gradient(900px 460px at 5% 0%, rgba(167, 139, 250, .14), transparent 62%),
         var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.6;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 22px 64px; }
-    .kicker {
-      color: var(--accent);
-      font-size: 13px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.2; margin: 0 0 10px; }
-    .sub { color: var(--muted); font-size: 17px; margin: 0 0 26px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 22px 64px; }
+    .kicker { color: var(--accent); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; margin: 0 0 10px; }
+    .sub { color: var(--muted); font-size: 16px; margin: 0 0 24px; }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 7px 12px; border: 1px solid rgba(103,232,249,.35);
@@ -47,56 +40,68 @@
       color: var(--accent); font-size: 13px;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 12px var(--ok); }
-    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 26px; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 22px; }
     .card {
       background: linear-gradient(180deg, rgba(22,35,61,.92), rgba(17,28,49,.92));
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px 18px 16px;
-      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
     }
-    .card h2 { font-size: 16px; margin: 0 0 10px; color: #fff; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card h2 { font-size: 15px; margin: 0 0 8px; color: #fff; }
     ul.clean { list-style: none; margin: 0; padding: 0; }
-    ul.clean li { padding: 6px 0; border-bottom: 1px dashed rgba(159,176,204,.18); font-size: 14px; }
+    ul.clean li { padding: 5px 0; border-bottom: 1px dashed rgba(159,176,204,.18); font-size: 14px; }
     ul.clean li:last-child { border-bottom: 0; }
     .role { color: var(--accent); font-size: 12px; margin-left: 6px; }
     .ops-count { color: var(--accent); font-weight: 700; }
     .results {
-      margin-top: 26px; padding: 18px; border-radius: 16px;
-      border: 1px solid var(--line); background: rgba(17,28,49,.65);
+      margin-top: 22px; padding: 18px; border-radius: 16px;
+      border: 1px solid var(--line); background: rgba(17,28,49,.72);
     }
-    .results-head {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      justify-content: space-between; margin-bottom: 6px;
-    }
-    .results h2 { margin: 0; font-size: 16px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab {
+    .results-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .results h2 { margin: 0; font-size: 17px; }
+    .tabs, .strategy, .step-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tab, .seg-btn, .ctrl-btn {
       appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.03);
-      color: var(--text); padding: 6px 12px; border-radius: 999px; cursor: pointer;
-      font: inherit; font-size: 13px;
+      color: var(--text); padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px;
     }
-    .tab.active { border-color: var(--accent); color: var(--accent); background: rgba(103,232,249,.08); }
-    .engine-status { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .tab.active, .seg-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(103,232,249,.08); }
+    .ctrl-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .engine-status { margin: 8px 0 10px; color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .step-controls span { color: var(--muted); font-size: 13px; min-width: 110px; text-align: center; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+    .metric-card {
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 2px;
+    }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-card strong { font-size: 20px; font-weight: 700; }
+    .layout-section { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(11,18,32,.35); }
+    .layout-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .layout-head h3 { margin: 0; font-size: 14px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .layout-bar { display: flex; height: 52px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); margin-top: 10px; background: var(--free); }
+    .seg { min-width: 2px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: 10px; color: #fff; }
+    .seg.free { background: var(--free); color: var(--muted); }
+    .seg-label { padding: 0 3px; overflow: hidden; text-overflow: ellipsis; }
+    .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .layout-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; margin: 10px 0 0; font-size: 12px; }
+    .layout-legend li { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid rgba(255,255,255,.2); }
+    .table-title { font-size: 14px; margin: 18px 0 8px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 920px; }
-    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(159,176,204,.16); vertical-align: top; }
+    th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid rgba(159,176,204,.16); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,.03); }
     tr:last-child td { border-bottom: 0; }
+    .active-row td { background: rgba(103,232,249,.10); }
     .ok { color: var(--ok); }
     .fail { color: var(--fail); }
     .fail-row td { background: rgba(248,113,113,.05); }
     .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
-    .soon {
-      margin-top: 26px; padding: 18px; border-radius: 16px;
-      border: 1px solid var(--line); background: rgba(17,28,49,.65);
-    }
-    .soon h2 { margin: 0 0 8px; font-size: 16px; }
-    .soon p { margin: 0; color: var(--muted); font-size: 14px; }
     code { background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 6px; }
-    footer { margin-top: 30px; color: #6f82a4; font-size: 12px; }
-    a { color: var(--accent); }
+    footer { margin-top: 26px; color: #6f82a4; font-size: 12px; }
+    @media (max-width: 700px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -136,10 +141,41 @@
 
     <section class="results">
       <div class="results-head">
-        <h2>首次适应 · 按步结果</h2>
+        <h2>交互演示</h2>
         <div class="tabs" id="group-tabs"></div>
       </div>
-      <p class="engine-status" id="engine-status">正在加载 src/engine.js…</p>
+      <p class="engine-status" id="engine-status">引擎：src/engine.js</p>
+      <div class="toolbar">
+        <div class="strategy" id="strategy-buttons">
+          <button type="button" class="seg-btn" data-strategy="first">首次适应</button>
+          <button type="button" class="seg-btn" data-strategy="best">最佳适应</button>
+        </div>
+        <div class="step-controls">
+          <button type="button" class="ctrl-btn" id="prev-step">上一步</button>
+          <span id="step-label">第 0 / 0 步</span>
+          <button type="button" class="ctrl-btn" id="next-step">下一步</button>
+          <button type="button" class="ctrl-btn" id="reset-step">重置</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card"><span class="metric-label">空闲总量</span><strong id="metric-free-total">—</strong></div>
+        <div class="metric-card"><span class="metric-label">最大空闲块</span><strong id="metric-max-free">—</strong></div>
+        <div class="metric-card"><span class="metric-label">空闲块数</span><strong id="metric-free-blocks">—</strong></div>
+        <div class="metric-card"><span class="metric-label">本步结果</span><strong id="metric-result">—</strong></div>
+      </div>
+
+      <div class="layout-section">
+        <div class="layout-head">
+          <h3>内存布局 <span class="muted">0–639</span></h3>
+          <span class="muted" id="layout-step"></span>
+        </div>
+        <div class="layout-bar" id="layout-bar"></div>
+        <div class="axis"><span>0</span><span>160</span><span>320</span><span>480</span><span>639</span></div>
+        <ul class="layout-legend" id="layout-legend"></ul>
+      </div>
+
+      <h3 class="table-title">按步结果</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -158,172 +194,20 @@
       </div>
     </section>
 
-    <section class="soon">
-      <h2>完整交互演示</h2>
-      <p>Day 3 已接入 <code>src/engine.js</code>（未就绪时临时兜底），按首次适应逐行列出台：步、操作、结果、free 块表、alloc 表。Day 4 再加切换策略、单步执行、重置、带地址布局和四项指标。</p>
-    </section>
-
-    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 3 首次适应按步列表</footer>
+    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 4 正式引擎 / 策略切换 / 单步 / 布局 / 指标</footer>
   </main>
   <script type="module">
+    import { initialState, apply, metrics } from "./src/engine.js";
+
     const GROUP_NAMES = { G1: "常规对照", G2: "碎片致失败", G3: "覆盖三种合并" };
-    const ui = { groups: [], selected: "G1", engine: null, engineLabel: "" };
+    const STRATEGY_NAMES = { first: "首次适应", best: "最佳适应" };
+    const PALETTE = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#dc2626", "#0d9488", "#9333ea", "#4f46e5", "#be123c"];
+    const ui = { groups: [], selected: "G1", strategy: "first", step: 0, run: null };
 
-    /**
-     * 临时兜底引擎：只在 src/engine.js 尚未落地时使用。
-     * 正式引擎到位后，页面会优先 import 并使用 src/engine.js。
-     */
-    function createFallbackEngine() {
-      const total = 640;
-      const clone = (obj) => JSON.parse(JSON.stringify(obj));
-      const sorted = (arr) => [...arr].sort((a, b) => a.start - b.start);
-      const metrics = (state) => {
-        const free = sorted(state.free);
-        return {
-          freeTotal: free.reduce((sum, b) => sum + b.len, 0),
-          maxFree: free.reduce((max, b) => Math.max(max, b.len), 0),
-          freeBlocks: free.length,
-          result: "OK"
-        };
-      };
-      const check = (state) => {
-        const all = [
-          ...state.free.map((b) => ({ ...b, kind: "free" })),
-          ...Object.entries(state.alloc).map(([id, b]) => ({ ...b, kind: "alloc", id }))
-        ].sort((a, b) => a.start - b.start || b.len - a.len);
-        for (const b of all) {
-          if (!Number.isInteger(b.start) || !Number.isInteger(b.len) || b.start < 0 || b.len <= 0 || b.start + b.len > total) {
-            return "OUT_OF_RANGE";
-          }
-        }
-        for (let i = 0; i < all.length - 1; i++) {
-          if (all[i].start + all[i].len > all[i + 1].start) return "OVERLAP";
-        }
-        const frees = sorted(state.free);
-        for (let i = 0; i < frees.length - 1; i++) {
-          if (frees[i].start + frees[i].len === frees[i + 1].start) return "UNMERGED";
-        }
-        const used = state.free.reduce((sum, b) => sum + b.len, 0)
-          + Object.values(state.alloc).reduce((sum, b) => sum + b.len, 0);
-        if (used !== total) return "NOT_CONSERVED";
-        return "OK";
-      };
-      const initialState = () => ({ total, free: [{ start: 0, len: total }], alloc: {}, used: [] });
-      const pickFirst = (state, size) => {
-        const free = sorted(state.free);
-        for (let i = 0; i < free.length; i++) {
-          if (free[i].len >= size) return { index: i, start: free[i].start, len: free[i].len };
-        }
-        return null;
-      };
-      const apply = (state, op, strategy = "first") => {
-        if (strategy !== "first") throw new Error("临时兜底只实现了首次适应");
-        const st = clone(state);
-        if (op.type === "alloc") {
-          if (!Number.isInteger(op.size) || op.size <= 0) {
-            return { ok: false, reason: "BAD_SIZE", state, metrics: metrics(state) };
-          }
-          if (st.used.includes(op.id)) {
-            return { ok: false, reason: "DUP_ID", state, metrics: metrics(state) };
-          }
-          const pick = pickFirst(st, op.size);
-          if (!pick) return { ok: false, reason: "NO_FIT", state, metrics: metrics(state) };
-          const block = st.free[pick.index];
-          st.free.splice(pick.index, 1);
-          if (block.len > op.size) {
-            st.free.push({ start: block.start + op.size, len: block.len - op.size });
-          }
-          st.alloc[op.id] = { start: block.start, len: op.size };
-          st.free = sorted(st.free);
-          st.used.push(op.id);
-          const err = check(st);
-          if (err !== "OK") throw new Error(`check(state) = ${err}`);
-          return { ok: true, reason: "OK", state: st, metrics: metrics(st) };
-        }
-        if (op.type === "free") {
-          if (!st.alloc[op.id]) {
-            return { ok: false, reason: "DUP_FREE", state, metrics: metrics(state) };
-          }
-          const alloc = st.alloc[op.id];
-          delete st.alloc[op.id];
-          let start = alloc.start;
-          let len = alloc.len;
-          const leftIndex = st.free.findIndex((b) => b.start + b.len === start);
-          if (leftIndex !== -1) {
-            const left = st.free[leftIndex];
-            start = left.start;
-            len += left.len;
-            st.free.splice(leftIndex, 1);
-          }
-          const rightIndex = st.free.findIndex((b) => b.start === start + len);
-          if (rightIndex !== -1) {
-            const right = st.free[rightIndex];
-            len += right.len;
-            st.free.splice(rightIndex, 1);
-          }
-          st.free.push({ start, len });
-          st.free = sorted(st.free);
-          const err = check(st);
-          if (err !== "OK") throw new Error(`check(state) = ${err}`);
-          return { ok: true, reason: "OK", state: st, metrics: metrics(st) };
-        }
-        return { ok: false, reason: "BAD_OP", state, metrics: metrics(state) };
-      };
-      return { initialState, apply, metrics };
-    }
-
-    async function loadOps() {
-      const res = await fetch("data/ops.json", { cache: "no-store" });
-      if (!res.ok) throw new Error(`data/ops.json HTTP ${res.status}`);
-      const groups = await res.json();
-      if (!Array.isArray(groups)) throw new Error("data/ops.json 顶层应为数组");
-      return groups;
-    }
-
-    async function loadEngine() {
-      try {
-        const mod = await import("./src/engine.js");
-        if (typeof mod.initialState !== "function" || typeof mod.apply !== "function") {
-          throw new Error("src/engine.js 缺少 initialState/apply");
-        }
-        return { mod, label: "src/engine.js" };
-      } catch (err) {
-        console.warn("src/engine.js 尚未就绪，使用临时兜底：", err);
-        return { mod: createFallbackEngine(), label: "临时兜底（等待 src/engine.js）" };
-      }
-    }
-
-    function renderOpsList(groups) {
-      const list = document.getElementById("ops-list");
-      list.innerHTML = "";
-      for (const group of groups) {
-        const li = document.createElement("li");
-        const id = document.createElement("strong");
-        id.textContent = group.id;
-        const label = document.createTextNode(` ${GROUP_NAMES[group.id] || "未命名组"}：`);
-        const count = document.createElement("strong");
-        count.className = "ops-count";
-        count.textContent = `${Array.isArray(group.ops) ? group.ops.length : 0} 步`;
-        li.append(id, label, count);
-        list.appendChild(li);
-      }
-    }
-
-    function buildTabs(groups) {
-      const tabs = document.getElementById("group-tabs");
-      tabs.innerHTML = "";
-      for (const group of groups) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "tab";
-        button.dataset.id = group.id;
-        button.textContent = `${group.id} ${GROUP_NAMES[group.id] || ""}`;
-        button.addEventListener("click", () => {
-          ui.selected = group.id;
-          renderSelected();
-        });
-        tabs.appendChild(button);
-      }
+    function colorFor(id) {
+      let hash = 0;
+      for (const ch of String(id)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+      return PALETTE[hash % PALETTE.length];
     }
 
     function opText(op) {
@@ -348,86 +232,194 @@
       return entries.length ? entries.map(({ id, block }) => `${id} [${block.start},${block.start + block.len})`).join("；") : "—";
     }
 
-    function renderSelected() {
-      const group = ui.groups.find((g) => g.id === ui.selected) || ui.groups[0];
-      if (!group) return;
-      ui.selected = group.id;
-
-      document.querySelectorAll("#group-tabs .tab").forEach((button) => {
-        button.classList.toggle("active", button.dataset.id === group.id);
-      });
-
-      const tbody = document.getElementById("steps-body");
-      const engineStatus = document.getElementById("engine-status");
-      tbody.innerHTML = "";
-
-      let state;
-      try {
-        state = ui.engine.initialState();
-      } catch (err) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 5;
-        td.className = "fail";
-        td.textContent = `initialState() 失败：${err.message}`;
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-        engineStatus.textContent = `引擎：${ui.engineLabel} · 初始化失败`;
-        return;
-      }
-
-      for (let i = 0; i < group.ops.length; i++) {
-        const op = group.ops[i];
-        let result;
-        try {
-          result = ui.engine.apply(state, op, "first");
-        } catch (err) {
-          const tr = document.createElement("tr");
-          tr.className = "fail-row";
-          const td = document.createElement("td");
-          td.colSpan = 5;
-          td.className = "fail";
-          td.textContent = `第 ${i + 1} 步执行失败：${err.message}`;
-          tr.appendChild(td);
-          tbody.appendChild(tr);
-          break;
+    function computeRun(group, strategy) {
+      let state = initialState();
+      const states = [state];
+      const steps = [];
+      for (let index = 0; index < group.ops.length; index++) {
+        const result = apply(state, group.ops[index], strategy);
+        if (result.check && result.check !== "OK") {
+          throw new Error(`${group.id}/${strategy} 第 ${index + 1} 步 check=${result.check}`);
         }
         state = result.state;
+        steps.push({ ...result, i: index + 1, op: group.ops[index] });
+        states.push(state);
+      }
+      return { steps, states };
+    }
+
+    function renderLayout(state, stepCount, totalSteps) {
+      const segments = [
+        ...Object.entries(state.alloc).map(([id, block]) => ({ ...block, type: "alloc", id })),
+        ...state.free.map((block) => ({ ...block, type: "free", id: "" }))
+      ].sort((a, b) => a.start - b.start);
+
+      const bar = document.getElementById("layout-bar");
+      const legend = document.getElementById("layout-legend");
+      bar.innerHTML = "";
+      legend.innerHTML = "";
+
+      for (const segment of segments) {
+        const div = document.createElement("div");
+        div.className = `seg ${segment.type}`;
+        div.style.flexGrow = String(segment.len);
+        div.style.flexBasis = "0";
+        if (segment.type === "alloc") div.style.backgroundColor = colorFor(segment.id);
+        div.title = `${segment.type === "alloc" ? segment.id : "free"} [${segment.start},${segment.start + segment.len}) len=${segment.len}`;
+
+        const label = document.createElement("span");
+        label.className = "seg-label";
+        label.textContent = segment.type === "alloc" ? `${segment.id} ${segment.len}` : `空 ${segment.len}`;
+        div.appendChild(label);
+        bar.appendChild(div);
+
+        const item = document.createElement("li");
+        const swatch = document.createElement("span");
+        swatch.className = "swatch";
+        swatch.style.backgroundColor = segment.type === "alloc" ? colorFor(segment.id) : "var(--free)";
+        const text = document.createElement("span");
+        text.textContent = segment.type === "alloc"
+          ? `${segment.id} [${segment.start},${segment.start + segment.len}) len=${segment.len}`
+          : `free [${segment.start},${segment.start + segment.len}) len=${segment.len}`;
+        item.append(swatch, text);
+        legend.appendChild(item);
+      }
+      document.getElementById("layout-step").textContent = `第 ${stepCount} / ${totalSteps} 步`;
+    }
+
+    function renderTable(run) {
+      const tbody = document.getElementById("steps-body");
+      tbody.innerHTML = "";
+      for (let index = 0; index < run.steps.length; index++) {
+        const step = run.steps[index];
+        const state = run.states[index + 1];
         const tr = document.createElement("tr");
-        if (!result.ok) tr.className = "fail-row";
+        if (!step.ok) tr.className = "fail-row";
+        if (index + 1 === ui.step) tr.classList.add("active-row");
         const values = [
-          String(i + 1),
-          opText(op),
-          `${String(result.ok)} / ${result.reason || "?"}`,
+          String(index + 1),
+          opText(step.op),
+          `${String(step.ok)} / ${step.reason || "?"}`,
           freeText(state.free),
           allocText(state.alloc)
         ];
-        values.forEach((value, index) => {
+        values.forEach((value, col) => {
           const td = document.createElement("td");
-          if (index === 2) td.className = result.ok ? "ok" : "fail";
-          if (index >= 3) td.className = "mono";
+          if (col === 2) td.className = step.ok ? "ok" : "fail";
+          if (col >= 3) td.className = "mono";
           td.textContent = value;
           tr.appendChild(td);
         });
         tbody.appendChild(tr);
       }
+    }
 
-      engineStatus.textContent = `引擎：${ui.engineLabel} · 策略：首次适应 · 当前组：${group.id} ${GROUP_NAMES[group.id] || ""}`;
-      document.getElementById("data-status").innerHTML = `<span class="dot"></span>已读入 data/ops.json · 首次适应实跑`;
+    function render() {
+      const group = ui.groups.find((g) => g.id === ui.selected) || ui.groups[0];
+      if (!group) return;
+      ui.selected = group.id;
+
+      let run;
+      try {
+        run = computeRun(group, ui.strategy);
+      } catch (err) {
+        document.getElementById("engine-status").textContent = `引擎：src/engine.js · 运行失败：${err.message}`;
+        return;
+      }
+      ui.run = run;
+      ui.step = Math.max(0, Math.min(ui.step, run.steps.length));
+
+      document.querySelectorAll("#group-tabs .tab").forEach((button) => {
+        button.classList.toggle("active", button.dataset.id === group.id);
+      });
+      document.querySelectorAll("#strategy-buttons .seg-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.strategy === ui.strategy);
+      });
+
+      const state = run.states[ui.step];
+      const result = ui.step > 0 ? run.steps[ui.step - 1] : null;
+      const m = metrics(state);
+
+      document.getElementById("engine-status").textContent =
+        `引擎：src/engine.js · 策略：${STRATEGY_NAMES[ui.strategy]} · 当前组：${group.id} ${GROUP_NAMES[group.id] || ""} · 第 ${ui.step} / ${run.steps.length} 步`;
+      document.getElementById("step-label").textContent = `第 ${ui.step} / ${run.steps.length} 步`;
+      document.getElementById("metric-free-total").textContent = String(m.freeTotal);
+      document.getElementById("metric-max-free").textContent = String(m.maxFree);
+      document.getElementById("metric-free-blocks").textContent = String(m.freeBlocks);
+      document.getElementById("metric-result").textContent = result ? (result.ok ? "OK" : result.reason) : "初始";
+      document.getElementById("metric-result").className = result ? (result.ok ? "ok" : "fail") : "";
+
+      document.getElementById("prev-step").disabled = ui.step <= 0;
+      document.getElementById("next-step").disabled = ui.step >= run.steps.length;
+      document.getElementById("reset-step").disabled = ui.step === 0;
+
+      renderLayout(state, ui.step, run.steps.length);
+      renderTable(run);
+
+      const params = new URLSearchParams(location.search);
+      params.set("group", ui.selected);
+      params.set("strategy", ui.strategy);
+      params.set("step", String(ui.step));
+      history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
+    }
+
+    function buildGroupTabs() {
+      const tabs = document.getElementById("group-tabs");
+      tabs.innerHTML = "";
+      for (const group of ui.groups) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tab";
+        button.dataset.id = group.id;
+        button.textContent = `${group.id} ${GROUP_NAMES[group.id] || ""}`;
+        button.addEventListener("click", () => {
+          ui.selected = group.id;
+          ui.step = 0;
+          render();
+        });
+        tabs.appendChild(button);
+      }
+    }
+
+    function buildOpsList() {
+      const list = document.getElementById("ops-list");
+      list.innerHTML = "";
+      for (const group of ui.groups) {
+        const li = document.createElement("li");
+        const id = document.createElement("strong");
+        id.textContent = group.id;
+        const label = document.createTextNode(` ${GROUP_NAMES[group.id] || "未命名组"}：`);
+        const count = document.createElement("strong");
+        count.className = "ops-count";
+        count.textContent = `${group.ops.length} 步`;
+        li.append(id, label, count);
+        list.appendChild(li);
+      }
     }
 
     async function boot() {
       try {
-        const [groups, engine] = await Promise.all([loadOps(), loadEngine()]);
+        const response = await fetch("data/ops.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`data/ops.json HTTP ${response.status}`);
+        const groups = await response.json();
+        if (!Array.isArray(groups)) throw new Error("data/ops.json 顶层应为数组");
         ui.groups = groups;
-        ui.engine = engine.mod;
-        ui.engineLabel = engine.label;
-        renderOpsList(groups);
-        buildTabs(groups);
-        renderSelected();
+
+        const params = new URLSearchParams(location.search);
+        const requestedGroup = params.get("group");
+        if (requestedGroup && groups.some((g) => g.id === requestedGroup)) ui.selected = requestedGroup;
+        else ui.selected = groups[0]?.id || "G1";
+        ui.strategy = params.get("strategy") === "best" ? "best" : "first";
+        const requestedStep = Number.parseInt(params.get("step") || "0", 10);
+        ui.step = Number.isFinite(requestedStep) && requestedStep >= 0 ? requestedStep : 0;
+
+        buildOpsList();
+        buildGroupTabs();
+        document.getElementById("data-status").innerHTML = `<span class="dot"></span>已读入 data/ops.json · 正式引擎`;
+        render();
       } catch (err) {
         console.error(err);
-        document.getElementById("data-status").textContent = "加载失败";
+        document.getElementById("data-status").textContent = `加载失败：${err.message}`;
         document.getElementById("engine-status").textContent = `加载失败：${err.message}`;
         const tbody = document.getElementById("steps-body");
         tbody.innerHTML = "";
@@ -440,6 +432,23 @@
         tbody.appendChild(tr);
       }
     }
+
+    document.getElementById("prev-step").addEventListener("click", () => {
+      if (ui.step > 0) { ui.step -= 1; render(); }
+    });
+    document.getElementById("next-step").addEventListener("click", () => {
+      if (ui.run && ui.step < ui.run.steps.length) { ui.step += 1; render(); }
+    });
+    document.getElementById("reset-step").addEventListener("click", () => {
+      ui.step = 0;
+      render();
+    });
+    document.querySelectorAll("#strategy-buttons .seg-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        ui.strategy = button.dataset.strategy;
+        render();
+      });
+    });
 
     boot();
   </script>

@@ -33,13 +33,24 @@
 ```text
 .
 ├── README.md
-├── index.html          # 读入 data/ops.json，按首次适应逐行列出台（优先 src/engine.js）
+├── index.html          # 交互页面：策略切换 / 单步重置 / 0–639 布局 / 四项指标
+├── package.json        # Node 以 ES module 方式运行 src/ 下的模块
 ├── data/
 │   └── ops.json        # G1 常规对照 / G2 碎片致失败 / G3 覆盖三种合并
+├── src/
+│   ├── engine.js       # 主循环引擎
+│   ├── check.js        # 三条不变量检查
+│   ├── merge.js        # 释放与相邻空闲块合并
+│   ├── pick_first.js   # 首次适应
+│   └── pick_best.js    # 最佳适应
 ├── docs/
 │   ├── 初始假设.md
+│   ├── Day2_验收记录.md
+│   ├── Day4_任务分配.md
 │   ├── Day2_页面读入截图.png
-│   └── Day3_首次适应按步表.png
+│   ├── Day3_首次适应按步表.png
+│   ├── Day4_G1_step7_first.png
+│   └── Day4_G1_step7_best.png
 └── verify_ops.py       # 三组输入的独立校验脚本（本地工具）
 ```
 
@@ -63,11 +74,11 @@ python -m http.server 8000
 python verify_ops.py
 ```
 
-页面会优先 `import ./src/engine.js`。仓库里尚未放入该文件时，页面使用临时兜底引擎，仍按 `data/ops.json` 实跑首次适应并按步显示；队友的 `src/` 五个文件到位后，页面会自动改用正式引擎。页面上不写死“第几步分岔”之类的结论数字，表格内容由引擎运行结果生成。
+页面直接 `import ./src/engine.js`，使用仓库内的正式引擎。页面功能：G1 / G2 / G3 切换、首次适应 / 最佳适应切换、单步执行 / 重置、带 0–639 地址的条状布局、四项指标卡（freeTotal / maxFree / freeBlocks / 本步结果）。页面不写死“第几步分岔”之类的结论数字，表格、布局和指标都由引擎运行结果生成。
 
 ## 6. 演示地址
 
 - **Cloudflare Pages（主）**：<https://group-17-topic5.pages.dev/>
 - **GitHub Pages（备用）**：<https://bardde7.github.io/group-17/>
 
-Day 3 页面已读入 `data/ops.json`，先用首次适应按步列出表：步、操作、结果、free 块表、alloc 表。Day 4 再加切换策略、单步执行、重置、带地址布局和四项指标。
+Day 4 页面已接入正式引擎 `src/engine.js`，支持策略切换、单步 / 重置、0–639 布局和四项指标；G1 第 7 步两策略截图见 `docs/`。
