@@ -88,7 +88,7 @@
     .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid rgba(255,255,255,.2); }
     .table-title { font-size: 14px; margin: 18px 0 8px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 920px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1020px; }
     th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid rgba(159,176,204,.16); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,.03); }
     tr:last-child td { border-bottom: 0; }
@@ -109,7 +109,7 @@
     <div class="kicker">汕头大学 · 操作系统原理课内实践</div>
     <h1>题目五<br />连续内存分配与碎片问题验证</h1>
     <p class="sub">研究问题：空闲内存总量足够时，为什么一次连续内存申请仍可能失败？</p>
-    <span class="badge" id="data-status"><span class="dot"></span>正在读入 data/ops.json…</span>
+    <span class="badge" id="data-status"><span class="dot"></span>正在读入 ops.json / min_case.json…</span>
 
     <section class="grid">
       <article class="card">
@@ -132,7 +132,7 @@
         </ul>
       </article>
       <article class="card">
-        <h2>三组输入</h2>
+        <h2>输入案例</h2>
         <ul class="clean" id="ops-list">
           <li>正在读取 data/ops.json…</li>
         </ul>
@@ -183,23 +183,24 @@
               <th>步</th>
               <th>操作</th>
               <th>结果 (ok / reason)</th>
+              <th>缺口</th>
               <th>free 块表</th>
               <th>alloc 表</th>
             </tr>
           </thead>
           <tbody id="steps-body">
-            <tr><td colspan="5">正在加载…</td></tr>
+            <tr><td colspan="6">正在加载…</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 4 正式引擎 / 策略切换 / 单步 / 布局 / 指标</footer>
+    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 5 最小碎片序列 / 失败原因与缺口显示</footer>
   </main>
   <script type="module">
     import { initialState, apply, metrics } from "./src/engine.js";
 
-    const GROUP_NAMES = { G1: "常规对照", G2: "碎片致失败", G3: "覆盖三种合并" };
+    const GROUP_NAMES = { G1: "常规对照", G2: "碎片致失败", G3: "覆盖三种合并", MIN: "最小碎片序列" };
     const STRATEGY_NAMES = { first: "首次适应", best: "最佳适应" };
     const PALETTE = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#dc2626", "#0d9488", "#9333ea", "#4f46e5", "#be123c"];
     const ui = { groups: [], selected: "G1", strategy: "first", step: 0, run: null };
@@ -230,6 +231,17 @@
         .map(([id, block]) => ({ id, block }))
         .sort((a, b) => a.block.start - b.block.start);
       return entries.length ? entries.map(({ id, block }) => `${id} [${block.start},${block.start + block.len})`).join("；") : "—";
+    }
+
+    function maxFreeOf(state) {
+      return state.free.reduce((max, block) => Math.max(max, block.len), 0);
+    }
+
+    function gapForStep(step, stateAfter) {
+      if (!step.ok && step.reason === "NO_FIT" && step.op.type === "alloc") {
+        return step.op.size - maxFreeOf(stateAfter);
+      }
+      return null;
     }
 
     function computeRun(group, strategy) {
@@ -296,10 +308,12 @@
         const tr = document.createElement("tr");
         if (!step.ok) tr.className = "fail-row";
         if (index + 1 === ui.step) tr.classList.add("active-row");
+        const gap = gapForStep(step, state);
         const values = [
           String(index + 1),
           opText(step.op),
           `${String(step.ok)} / ${step.reason || "?"}`,
+          gap == null ? "—" : String(gap),
           freeText(state.free),
           allocText(state.alloc)
         ];
@@ -339,6 +353,7 @@
       const state = run.states[ui.step];
       const result = ui.step > 0 ? run.steps[ui.step - 1] : null;
       const m = metrics(state);
+      const gap = result ? gapForStep(result, state) : null;
 
       document.getElementById("engine-status").textContent =
         `引擎：src/engine.js · 策略：${STRATEGY_NAMES[ui.strategy]} · 当前组：${group.id} ${GROUP_NAMES[group.id] || ""} · 第 ${ui.step} / ${run.steps.length} 步`;
@@ -346,7 +361,9 @@
       document.getElementById("metric-free-total").textContent = String(m.freeTotal);
       document.getElementById("metric-max-free").textContent = String(m.maxFree);
       document.getElementById("metric-free-blocks").textContent = String(m.freeBlocks);
-      document.getElementById("metric-result").textContent = result ? (result.ok ? "OK" : result.reason) : "初始";
+      document.getElementById("metric-result").textContent = result
+        ? (result.ok ? "OK" : (gap == null ? result.reason : `${result.reason}（缺口 ${gap}）`))
+        : "初始";
       document.getElementById("metric-result").className = result ? (result.ok ? "ok" : "fail") : "";
 
       document.getElementById("prev-step").disabled = ui.step <= 0;
@@ -399,23 +416,29 @@
 
     async function boot() {
       try {
-        const response = await fetch("data/ops.json", { cache: "no-store" });
-        if (!response.ok) throw new Error(`data/ops.json HTTP ${response.status}`);
-        const groups = await response.json();
-        if (!Array.isArray(groups)) throw new Error("data/ops.json 顶层应为数组");
-        ui.groups = groups;
+        const [opsResponse, minResponse] = await Promise.all([
+          fetch("data/ops.json", { cache: "no-store" }),
+          fetch("data/min_case.json", { cache: "no-store" })
+        ]);
+        if (!opsResponse.ok) throw new Error(`data/ops.json HTTP ${opsResponse.status}`);
+        if (!minResponse.ok) throw new Error(`data/min_case.json HTTP ${minResponse.status}`);
+        const opsGroups = await opsResponse.json();
+        const minCase = await minResponse.json();
+        if (!Array.isArray(opsGroups)) throw new Error("data/ops.json 顶层应为数组");
+        const minGroups = Array.isArray(minCase) ? minCase : [minCase];
+        ui.groups = [...opsGroups, ...minGroups];
 
         const params = new URLSearchParams(location.search);
         const requestedGroup = params.get("group");
-        if (requestedGroup && groups.some((g) => g.id === requestedGroup)) ui.selected = requestedGroup;
-        else ui.selected = groups[0]?.id || "G1";
+        if (requestedGroup && ui.groups.some((g) => g.id === requestedGroup)) ui.selected = requestedGroup;
+        else ui.selected = ui.groups[0]?.id || "G1";
         ui.strategy = params.get("strategy") === "best" ? "best" : "first";
         const requestedStep = Number.parseInt(params.get("step") || "0", 10);
         ui.step = Number.isFinite(requestedStep) && requestedStep >= 0 ? requestedStep : 0;
 
         buildOpsList();
         buildGroupTabs();
-        document.getElementById("data-status").innerHTML = `<span class="dot"></span>已读入 data/ops.json · 正式引擎`;
+        document.getElementById("data-status").innerHTML = `<span class="dot"></span>已读入 ops.json / min_case.json · 正式引擎`;
         render();
       } catch (err) {
         console.error(err);
@@ -425,7 +448,7 @@
         tbody.innerHTML = "";
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 5;
+        td.colSpan = 6;
         td.className = "fail";
         td.textContent = `加载失败：${err.message}`;
         tr.appendChild(td);

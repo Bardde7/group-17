@@ -1,0 +1,9 @@
+{
+  "id": "MIN",
+  "ops": [
+    { "type": "alloc", "id": "A1", "size": 300 },
+    { "type": "alloc", "id": "A2", "size": 100 },
+    { "type": "free", "id": "A1" },
+    { "type": "alloc", "id": "A3", "size": 350 }
+  ]
+}

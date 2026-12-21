@@ -36,7 +36,8 @@
 ├── index.html          # 交互页面：策略切换 / 单步重置 / 0–639 布局 / 四项指标
 ├── package.json        # Node 以 ES module 方式运行 src/ 下的模块
 ├── data/
-│   └── ops.json        # G1 常规对照 / G2 碎片致失败 / G3 覆盖三种合并
+│   ├── ops.json        # G1 常规对照 / G2 碎片致失败 / G3 覆盖三种合并
+│   └── min_case.json   # MIN 最小碎片序列（4 步预置案例）
 ├── src/
 │   ├── engine.js       # 主循环引擎
 │   ├── check.js        # 三条不变量检查
@@ -47,14 +48,19 @@
 │   ├── 初始假设.md
 │   ├── Day2_验收记录.md
 │   ├── Day4_任务分配.md
+│   ├── Day4_验收记录.md
+│   ├── compare_G1.md
+│   ├── Day5_首次适应_碎片失败.md
 │   ├── Day2_页面读入截图.png
 │   ├── Day3_首次适应按步表.png
 │   ├── Day4_G1_step7_first.png
-│   └── Day4_G1_step7_best.png
+│   ├── Day4_G1_step7_best.png
+│   ├── Day5_MIN_step4.png
+│   └── Day5_G2_step7.png
 └── verify_ops.py       # 三组输入的独立校验脚本（本地工具）
 ```
 
-## 4. 三组输入
+## 4. 输入案例
 
 | 组 | 用途 | 关键结果（首次适应 / 最佳适应） |
 | --- | --- | --- |
@@ -63,6 +69,14 @@
 | `G3` 覆盖三种合并 | 仅左、仅右、两侧合并 | 第 8 步仅左合并、第 10 步仅右合并、第 11 步两侧合并 |
 
 `data/ops.json` 为数组，每组对象为 `{ id, ops }`；申请操作为 `{ type: "alloc", id, size }`，释放操作为 `{ type: "free", id }`，释放引用原申请编号。每组均不超过 20 步，申请编号不重复，所有操作序列都通过三条不变量检查（不重叠、守恒、相邻空闲已合并）。失败操作的状态保持不变。
+
+### 最小碎片序列（MIN）
+
+`data/min_case.json` 是独立的预置案例，不改动 `ops.json` 的 G1–G3：
+
+`A1` 申请 300 → `A2` 申请 100 → 释放 `A1` → `A3` 申请 350。
+
+第 4 步 `A3` 失败：`freeTotal=540`、`maxFree=300`、`freeBlocks=2`，空闲总量够但最大空闲块不够，缺口 `350-300=50`，返回 `NO_FIT`，失败后状态不变。两种策略在此序列上结果相同。
 
 ## 5. 本地预览与校验
 
@@ -74,7 +88,7 @@ python -m http.server 8000
 python verify_ops.py
 ```
 
-页面直接 `import ./src/engine.js`，使用仓库内的正式引擎。页面功能：G1 / G2 / G3 切换、首次适应 / 最佳适应切换、单步执行 / 重置、带 0–639 地址的条状布局、四项指标卡（freeTotal / maxFree / freeBlocks / 本步结果）。页面不写死“第几步分岔”之类的结论数字，表格、布局和指标都由引擎运行结果生成。
+页面直接 `import ./src/engine.js`，使用仓库内的正式引擎。页面功能：G1 / G2 / G3 / MIN 切换、首次适应 / 最佳适应切换、单步执行 / 重置、带 0–639 地址的条状布局、四项指标卡（freeTotal / maxFree / freeBlocks / 本步结果）。失败时在“本步结果”和表格“缺口”列显示 `NO_FIT` 与 `申请量 - maxFree`；G2 第 7 步同步显示缺口 10，MIN 第 4 步显示缺口 50。页面不写死“第几步分岔”之类的结论数字，表格、布局和指标都由引擎运行结果生成。
 
 ## 6. 演示地址
 
@@ -82,3 +96,5 @@ python verify_ops.py
 - **GitHub Pages（备用）**：<https://bardde7.github.io/group-17/>
 
 Day 4 页面已接入正式引擎 `src/engine.js`，支持策略切换、单步 / 重置、0–639 布局和四项指标；G1 第 7 步两策略截图见 `docs/`。
+
+Day 5 页面增加 `data/min_case.json` 预置案例「最小碎片序列」，失败时显示 `NO_FIT` 与缺口；截图见 `docs/Day5_MIN_step4.png`，G2 同步显示缺口见 `docs/Day5_G2_step7.png`。首次适应实跑记录见 `docs/Day5_首次适应_碎片失败.md`（孔晴）。
