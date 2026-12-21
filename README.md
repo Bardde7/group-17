@@ -43,7 +43,15 @@
 │   ├── check.js        # 三条不变量检查
 │   ├── merge.js        # 释放与相邻空闲块合并
 │   ├── pick_first.js   # 首次适应
-│   └── pick_best.js    # 最佳适应
+│   ├── pick_best.js    # 最佳适应
+│   └── export_trace.js # 导出 G1–G3 × first/best 六份轨迹
+├── trace/
+│   ├── G1_first.json
+│   ├── G1_best.json
+│   ├── G2_first.json
+│   ├── G2_best.json
+│   ├── G3_first.json
+│   └── G3_best.json
 ├── docs/
 │   ├── 初始假设.md
 │   ├── Day2_验收记录.md
@@ -51,6 +59,7 @@
 │   ├── Day4_验收记录.md
 │   ├── compare_G1.md
 │   ├── Day5_首次适应_碎片失败.md
+│   ├── Day5_最佳适应_碎片失败.md
 │   ├── Day2_页面读入截图.png
 │   ├── Day3_首次适应按步表.png
 │   ├── Day4_G1_step7_first.png
@@ -86,6 +95,9 @@ python -m http.server 8000
 
 # 校验三组输入（使用本机 Python + 标准库）
 python verify_ops.py
+
+# 用正式引擎运行 G1–G3 × first/best，导出六份轨迹
+node src/export_trace.js
 ```
 
 页面直接 `import ./src/engine.js`，使用仓库内的正式引擎。页面功能：G1 / G2 / G3 / MIN 切换、首次适应 / 最佳适应切换、单步执行 / 重置、带 0–639 地址的条状布局、四项指标卡（freeTotal / maxFree / freeBlocks / 本步结果）。失败时在“本步结果”和表格“缺口”列显示 `NO_FIT` 与 `申请量 - maxFree`；G2 第 7 步同步显示缺口 10，MIN 第 4 步显示缺口 50。页面不写死“第几步分岔”之类的结论数字，表格、布局和指标都由引擎运行结果生成。
@@ -97,4 +109,6 @@ python verify_ops.py
 
 Day 4 页面已接入正式引擎 `src/engine.js`，支持策略切换、单步 / 重置、0–639 布局和四项指标；G1 第 7 步两策略截图见 `docs/`。
 
-Day 5 页面增加 `data/min_case.json` 预置案例「最小碎片序列」，失败时显示 `NO_FIT` 与缺口；截图见 `docs/Day5_MIN_step4.png`，G2 同步显示缺口见 `docs/Day5_G2_step7.png`。首次适应实跑记录见 `docs/Day5_首次适应_碎片失败.md`（孔晴）。
+Day 5 页面增加 `data/min_case.json` 预置案例「最小碎片序列」，失败时显示 `NO_FIT` 与缺口；截图见 `docs/Day5_MIN_step4.png`，G2 同步显示缺口见 `docs/Day5_G2_step7.png`。首次适应实跑记录见 `docs/Day5_首次适应_碎片失败.md`（孔晴），最佳适应实跑记录见 `docs/Day5_最佳适应_碎片失败.md`（聂君羽）。
+
+Day 4 收尾：`src/engine.js` 已按验收记录修复 `metrics.result`（G2 第 7 步为 `NO_FIT`），并补齐 `src/export_trace.js` 与 `trace/` 六份轨迹；`node src/export_trace.js` 实跑输出 G1 首分岔第 7 步、G2/G3 两策略 steps 相同。该修复版/轨迹为依据 Day 4 验收记录补齐的版本，官方文件到位后可替换。

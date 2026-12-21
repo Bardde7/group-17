@@ -8,12 +8,12 @@ export function initialState() {
   return { total: 640, free: [{ start: 0, len: 640 }], alloc: {}, used: [] };
 }
 
-export function metrics(state) {
+export function metrics(state, result = 'OK') {
   return {
     freeTotal: state.free.reduce((t, f) => t + f.len, 0),
     maxFree: state.free.reduce((m, f) => Math.max(m, f.len), 0),
     freeBlocks: state.free.length,
-    result: check(state)
+    result
   };
 }
 
@@ -22,7 +22,7 @@ export function apply(state, op, strategy) {
     const r = release(state, op.id);          // merge.js: {ok, reason, state, mergeType}
     const c = check(r.state);
     if (r.ok && c !== 'OK') console.error('free 步 check 未过:', c);
-    return { ok: r.ok, reason: r.reason, state: r.state, metrics: metrics(r.state), check: c };
+    return { ok: r.ok, reason: r.reason, state: r.state, metrics: metrics(r.state, r.reason), check: c };
   }
   if (!Number.isInteger(op.size) || op.size <= 0)
     return fail(state, 'BAD_SIZE');
@@ -44,9 +44,9 @@ export function apply(state, op, strategy) {
   }
   const c = check(ns);                        // 每步 apply 之后必调，含失败步
   if (c !== 'OK') console.error('步 check 未过:', c);
-  return { ok: true, reason: 'OK', state: ns, metrics: metrics(ns), check: c };
+  return { ok: true, reason: 'OK', state: ns, metrics: metrics(ns, 'OK'), check: c };
 }
 
 function fail(state, reason) {
-  return { ok: false, reason, state, metrics: metrics(state), check: check(state) };
+  return { ok: false, reason, state, metrics: metrics(state, reason), check: check(state) };
 }
