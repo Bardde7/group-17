@@ -1,0 +1,46 @@
+[
+  {
+    "id": "G1",
+    "ops": [
+      { "type": "alloc", "id": "A1", "size": 200 },
+      { "type": "alloc", "id": "A2", "size": 200 },
+      { "type": "alloc", "id": "A3", "size": 100 },
+      { "type": "alloc", "id": "A4", "size": 140 },
+      { "type": "free", "id": "A1" },
+      { "type": "free", "id": "A3" },
+      { "type": "alloc", "id": "A5", "size": 80 },
+      { "type": "alloc", "id": "A6", "size": 110 },
+      { "type": "free", "id": "A2" }
+    ]
+  },
+  {
+    "id": "G2",
+    "ops": [
+      { "type": "alloc", "id": "A1", "size": 200 },
+      { "type": "alloc", "id": "A2", "size": 100 },
+      { "type": "alloc", "id": "A3", "size": 200 },
+      { "type": "alloc", "id": "A4", "size": 60 },
+      { "type": "free", "id": "A2" },
+      { "type": "alloc", "id": "A5", "size": 90 },
+      { "type": "alloc", "id": "A6", "size": 90 },
+      { "type": "alloc", "id": "A7", "size": 80 },
+      { "type": "free", "id": "A5" }
+    ]
+  },
+  {
+    "id": "G3",
+    "ops": [
+      { "type": "alloc", "id": "A1", "size": 100 },
+      { "type": "alloc", "id": "A2", "size": 100 },
+      { "type": "alloc", "id": "A3", "size": 100 },
+      { "type": "alloc", "id": "A4", "size": 100 },
+      { "type": "alloc", "id": "A5", "size": 100 },
+      { "type": "alloc", "id": "A6", "size": 140 },
+      { "type": "free", "id": "A1" },
+      { "type": "free", "id": "A2" },
+      { "type": "free", "id": "A5" },
+      { "type": "free", "id": "A4" },
+      { "type": "free", "id": "A3" }
+    ]
+  }
+]

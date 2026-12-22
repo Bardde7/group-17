@@ -1,0 +1,342 @@
+{
+  "groupId": "G1",
+  "strategy": "best",
+  "total": 640,
+  "initial": {
+    "total": 640,
+    "free": [
+      {
+        "start": 0,
+        "len": 640
+      }
+    ],
+    "alloc": {},
+    "used": []
+  },
+  "steps": [
+    {
+      "i": 1,
+      "op": {
+        "type": "alloc",
+        "id": "A1",
+        "size": 200
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 200,
+          "len": 440
+        }
+      ],
+      "alloc": {
+        "A1": {
+          "start": 0,
+          "len": 200
+        }
+      },
+      "metrics": {
+        "freeTotal": 440,
+        "maxFree": 440,
+        "freeBlocks": 1,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 2,
+      "op": {
+        "type": "alloc",
+        "id": "A2",
+        "size": 200
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 400,
+          "len": 240
+        }
+      ],
+      "alloc": {
+        "A1": {
+          "start": 0,
+          "len": 200
+        },
+        "A2": {
+          "start": 200,
+          "len": 200
+        }
+      },
+      "metrics": {
+        "freeTotal": 240,
+        "maxFree": 240,
+        "freeBlocks": 1,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 3,
+      "op": {
+        "type": "alloc",
+        "id": "A3",
+        "size": 100
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 500,
+          "len": 140
+        }
+      ],
+      "alloc": {
+        "A1": {
+          "start": 0,
+          "len": 200
+        },
+        "A2": {
+          "start": 200,
+          "len": 200
+        },
+        "A3": {
+          "start": 400,
+          "len": 100
+        }
+      },
+      "metrics": {
+        "freeTotal": 140,
+        "maxFree": 140,
+        "freeBlocks": 1,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 4,
+      "op": {
+        "type": "alloc",
+        "id": "A4",
+        "size": 140
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [],
+      "alloc": {
+        "A1": {
+          "start": 0,
+          "len": 200
+        },
+        "A2": {
+          "start": 200,
+          "len": 200
+        },
+        "A3": {
+          "start": 400,
+          "len": 100
+        },
+        "A4": {
+          "start": 500,
+          "len": 140
+        }
+      },
+      "metrics": {
+        "freeTotal": 0,
+        "maxFree": 0,
+        "freeBlocks": 0,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 5,
+      "op": {
+        "type": "free",
+        "id": "A1"
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 0,
+          "len": 200
+        }
+      ],
+      "alloc": {
+        "A2": {
+          "start": 200,
+          "len": 200
+        },
+        "A3": {
+          "start": 400,
+          "len": 100
+        },
+        "A4": {
+          "start": 500,
+          "len": 140
+        }
+      },
+      "metrics": {
+        "freeTotal": 200,
+        "maxFree": 200,
+        "freeBlocks": 1,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 6,
+      "op": {
+        "type": "free",
+        "id": "A3"
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 0,
+          "len": 200
+        },
+        {
+          "start": 400,
+          "len": 100
+        }
+      ],
+      "alloc": {
+        "A2": {
+          "start": 200,
+          "len": 200
+        },
+        "A4": {
+          "start": 500,
+          "len": 140
+        }
+      },
+      "metrics": {
+        "freeTotal": 300,
+        "maxFree": 200,
+        "freeBlocks": 2,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 7,
+      "op": {
+        "type": "alloc",
+        "id": "A5",
+        "size": 80
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 0,
+          "len": 200
+        },
+        {
+          "start": 480,
+          "len": 20
+        }
+      ],
+      "alloc": {
+        "A2": {
+          "start": 200,
+          "len": 200
+        },
+        "A4": {
+          "start": 500,
+          "len": 140
+        },
+        "A5": {
+          "start": 400,
+          "len": 80
+        }
+      },
+      "metrics": {
+        "freeTotal": 220,
+        "maxFree": 200,
+        "freeBlocks": 2,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 8,
+      "op": {
+        "type": "alloc",
+        "id": "A6",
+        "size": 110
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 110,
+          "len": 90
+        },
+        {
+          "start": 480,
+          "len": 20
+        }
+      ],
+      "alloc": {
+        "A2": {
+          "start": 200,
+          "len": 200
+        },
+        "A4": {
+          "start": 500,
+          "len": 140
+        },
+        "A5": {
+          "start": 400,
+          "len": 80
+        },
+        "A6": {
+          "start": 0,
+          "len": 110
+        }
+      },
+      "metrics": {
+        "freeTotal": 110,
+        "maxFree": 90,
+        "freeBlocks": 2,
+        "result": "OK"
+      }
+    },
+    {
+      "i": 9,
+      "op": {
+        "type": "free",
+        "id": "A2"
+      },
+      "ok": true,
+      "reason": "OK",
+      "free": [
+        {
+          "start": 110,
+          "len": 290
+        },
+        {
+          "start": 480,
+          "len": 20
+        }
+      ],
+      "alloc": {
+        "A4": {
+          "start": 500,
+          "len": 140
+        },
+        "A5": {
+          "start": 400,
+          "len": 80
+        },
+        "A6": {
+          "start": 0,
+          "len": 110
+        }
+      },
+      "metrics": {
+        "freeTotal": 310,
+        "maxFree": 290,
+        "freeBlocks": 2,
+        "result": "OK"
+      }
+    }
+  ]
+}

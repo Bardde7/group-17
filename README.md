@@ -52,25 +52,9 @@
 │   ├── G2_best.json
 │   ├── G3_first.json
 │   └── G3_best.json
-├── docs/
-│   ├── 初始假设.md
-│   ├── Day2_验收记录.md
-│   ├── Day4_任务分配.md
-│   ├── Day4_验收记录.md
-│   ├── compare_G1.md
-│   ├── Day5_首次适应_碎片失败.md
-│   ├── Day5_最佳适应_碎片失败.md
-│   ├── Day5_核对记录.md
-│   ├── Day6_边界_等长.md
-│   ├── Day6_边界_同长.md
-│   ├── Day2_页面读入截图.png
-│   ├── Day3_首次适应按步表.png
-│   ├── Day4_G1_step7_first.png
-│   ├── Day4_G1_step7_best.png
-│   ├── Day5_MIN_step4.png
-│   ├── Day5_G2_step7.png
-│   ├── Day6_单步回放.png
-│   └── Day6_非法操作提示.png
+├── docs/              # 组长整理资料与已交付文档：模型说明 v1.0、Day1–6 验收/卡点/任务分配、合并案例、失败不动状态、杨涵 Day5/6 等；含 assets/、day2/、day3/、day4/
+├── hand/              # 人工推演表_崔清剑.md
+├── tests/             # merge_selftest / verify_fail_state / verify_hand_g3 / verify_traces
 └── verify_ops.py       # 三组输入的独立校验脚本（本地工具）
 ```
 
@@ -120,4 +104,15 @@ Day 5 页面增加 `data/min_case.json` 预置案例「最小碎片序列」，�
 
 Day 4 收尾：`src/engine.js` 已按验收记录修复 `metrics.result`（G2 第 7 步为 `NO_FIT`），并补齐 `src/export_trace.js` 与 `trace/` 六份轨迹；`node src/export_trace.js` 实跑输出 G1 首分岔第 7 步、G2/G3 两策略 steps 相同。该修复版/轨迹为依据 Day 4 验收记录补齐的版本，官方文件到位后可替换。
 
-Day 6 页面增加自动播放 / 暂停按步推进，以及独立演示区的 DUP_FREE / BAD_SIZE / DUP_ID 提示；截图见 `docs/Day6_单步回放.png`、`docs/Day6_非法操作提示.png`。`docs/` 已并入组长 `Day5_核对记录.md`、杨涵 MIN 主案例裁决、修订后的 Day5 两份对照文档，以及已有的 Day6 边界文档 `Day6_边界_等长.md`、`Day6_边界_同长.md`。
+Day 6 页面增加自动播放 / 暂停按步推进，以及独立演示区的 DUP_FREE / BAD_SIZE / DUP_ID 提示；截图见 `docs/Day6_单步回放.png`、`docs/Day6_非法操作提示.png`。`docs/` 已并入组长 `Day5_核对记录.md`、修订后的 Day5 两份对照文档、杨涵的 `Day5_最小碎片序列.md`、`Day6_不变量抽查_杨涵.md`，以及 Day6 边界文档 `Day6_边界_等长_孔晴.md`、`Day6_边界_同长_聂君羽.md`。
+
+## 7. 组长资料包
+
+主仓库已按组长 `并入说明.txt` 并入 `题目五_组长整理资料.zip` 的 `docs/`、`hand/`、`tests/`，保留原路径与文件名：`docs/assets/`、`docs/day2/`、`docs/day3/`、`docs/day4/` 均保持。组长资料包提供 4 个 Node 零依赖自检脚本，实跑结果：
+
+- `node tests/merge_selftest.mjs`：通过 6 项
+- `node tests/verify_fail_state.mjs`：通过 3 项
+- `node tests/verify_traces.mjs`：通过 5 项
+- `node tests/verify_hand_g3.mjs`：通过 14 项
+
+四次自检全部通过（失败 0 项）。
