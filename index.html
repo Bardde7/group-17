@@ -98,7 +98,21 @@
     .fail-row td { background: rgba(248,113,113,.05); }
     .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
     code { background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 6px; }
+    .illegal-demo { margin-top: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11,18,32,.35); }
+    .illegal-demo h3 { margin: 0 0 4px; font-size: 14px; }
+    .demo-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .demo-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,.02); }
+    .demo-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(103,232,249,.18); }
+    .demo-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .demo-code { color: var(--fail); font-weight: 700; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+    .demo-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(52,211,153,.35); background: rgba(52,211,153,.10); color: var(--ok); font-size: 11px; white-space: nowrap; }
+    .demo-card p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .demo-card p.demo-detail { color: var(--text); }
     footer { margin-top: 26px; color: #6f82a4; font-size: 12px; }
+    @media (max-width: 800px) {
+      .demo-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 700px) {
       .metrics-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
     }
@@ -154,6 +168,8 @@
           <button type="button" class="ctrl-btn" id="prev-step">上一步</button>
           <span id="step-label">第 0 / 0 步</span>
           <button type="button" class="ctrl-btn" id="next-step">下一步</button>
+          <button type="button" class="ctrl-btn" id="play-step">自动播放</button>
+          <button type="button" class="ctrl-btn" id="pause-step" disabled>暂停</button>
           <button type="button" class="ctrl-btn" id="reset-step">重置</button>
         </div>
       </div>
@@ -193,9 +209,20 @@
           </tbody>
         </table>
       </div>
+
+      <section class="illegal-demo">
+        <h3>非法操作提示（独立演示区）</h3>
+        <p class="muted">不改动 G1–G3 / MIN 数据；只使用临时状态演示引擎返回码。</p>
+        <div class="demo-buttons">
+          <button type="button" class="ctrl-btn" data-demo="DUP_FREE">DUP_FREE 重复释放</button>
+          <button type="button" class="ctrl-btn" data-demo="BAD_SIZE">BAD_SIZE 非正申请</button>
+          <button type="button" class="ctrl-btn" data-demo="DUP_ID">DUP_ID 重复编号</button>
+        </div>
+        <div id="demo-result" class="demo-grid">正在准备示例…</div>
+      </section>
     </section>
 
-    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 5 最小碎片序列 / 失败原因与缺口显示</footer>
+    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 6 单步回放 / 非法操作提示</footer>
   </main>
   <script type="module">
     import { initialState, apply, metrics } from "./src/engine.js";
@@ -204,6 +231,7 @@
     const STRATEGY_NAMES = { first: "首次适应", best: "最佳适应" };
     const PALETTE = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#dc2626", "#0d9488", "#9333ea", "#4f46e5", "#be123c"];
     const ui = { groups: [], selected: "G1", strategy: "first", step: 0, run: null };
+    let playbackTimer = null;
 
     function colorFor(id) {
       let hash = 0;
@@ -328,6 +356,106 @@
       }
     }
 
+    function updatePlaybackButtons() {
+      const play = document.getElementById("play-step");
+      const pause = document.getElementById("pause-step");
+      if (!play || !pause) return;
+      const playing = Boolean(playbackTimer);
+      play.disabled = playing;
+      pause.disabled = !playing;
+    }
+
+    function stopPlayback() {
+      if (playbackTimer) {
+        clearInterval(playbackTimer);
+        playbackTimer = null;
+      }
+      updatePlaybackButtons();
+    }
+
+    function startPlayback() {
+      if (playbackTimer || !ui.run) return;
+      if (ui.step >= ui.run.steps.length) {
+        ui.step = 0;
+        render();
+      }
+      playbackTimer = setInterval(() => {
+        if (!ui.run || ui.step >= ui.run.steps.length) {
+          stopPlayback();
+          return;
+        }
+        ui.step += 1;
+        render();
+        if (ui.step >= ui.run.steps.length) stopPlayback();
+      }, 900);
+      updatePlaybackButtons();
+    }
+
+    function demoScenario(kind) {
+      let state = initialState();
+      let before;
+      let result;
+      let detail;
+      if (kind === "DUP_FREE") {
+        state = apply(state, { type: "alloc", id: "D1", size: 100 }, "first").state;
+        state = apply(state, { type: "free", id: "D1" }, "first").state;
+        before = state;
+        result = apply(state, { type: "free", id: "D1" }, "first");
+        detail = "先 alloc D1=100，再 free D1 成功；第二次 free D1";
+      } else if (kind === "BAD_SIZE") {
+        before = state;
+        result = apply(state, { type: "alloc", id: "D2", size: 0 }, "first");
+        detail = "alloc D2 的 size=0";
+      } else if (kind === "DUP_ID") {
+        state = apply(state, { type: "alloc", id: "D3", size: 100 }, "first").state;
+        before = state;
+        result = apply(state, { type: "alloc", id: "D3", size: 50 }, "first");
+        detail = "先 alloc D3=100；再 alloc D3=50";
+      } else {
+        throw new Error(`unknown demo: ${kind}`);
+      }
+      return {
+        kind,
+        code: result.reason,
+        detail,
+        unchanged: JSON.stringify(before) === JSON.stringify(result.state),
+        beforeM: metrics(before),
+        afterM: metrics(result.state)
+      };
+    }
+
+    function renderDemoCards() {
+      const container = document.getElementById("demo-result");
+      if (!container) return;
+      container.innerHTML = "";
+      for (const kind of ["DUP_FREE", "BAD_SIZE", "DUP_ID"]) {
+        const item = demoScenario(kind);
+        const card = document.createElement("div");
+        card.className = "demo-card";
+        card.dataset.code = kind;
+
+        const head = document.createElement("div");
+        head.className = "demo-card-head";
+        const code = document.createElement("span");
+        code.className = "demo-code";
+        code.textContent = item.code;
+        const badge = document.createElement("span");
+        badge.className = "demo-badge";
+        badge.textContent = item.unchanged ? "状态不变" : "状态改变";
+        head.append(code, badge);
+
+        const detail = document.createElement("p");
+        detail.className = "demo-detail";
+        detail.textContent = item.detail;
+
+        const numbers = document.createElement("p");
+        numbers.textContent = `freeTotal ${item.beforeM.freeTotal} → ${item.afterM.freeTotal} · freeBlocks ${item.beforeM.freeBlocks} → ${item.afterM.freeBlocks}`;
+
+        card.append(head, detail, numbers);
+        container.appendChild(card);
+      }
+    }
+
     function render() {
       const group = ui.groups.find((g) => g.id === ui.selected) || ui.groups[0];
       if (!group) return;
@@ -390,6 +518,7 @@
         button.dataset.id = group.id;
         button.textContent = `${group.id} ${GROUP_NAMES[group.id] || ""}`;
         button.addEventListener("click", () => {
+          stopPlayback();
           ui.selected = group.id;
           ui.step = 0;
           render();
@@ -440,6 +569,13 @@
         buildGroupTabs();
         document.getElementById("data-status").innerHTML = `<span class="dot"></span>已读入 ops.json / min_case.json · 正式引擎`;
         render();
+        renderDemoCards();
+        updatePlaybackButtons();
+        if (params.get("autoplay") === "1") {
+          startPlayback();
+          params.delete("autoplay");
+          history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
+        }
       } catch (err) {
         console.error(err);
         document.getElementById("data-status").textContent = `加载失败：${err.message}`;
@@ -457,19 +593,33 @@
     }
 
     document.getElementById("prev-step").addEventListener("click", () => {
+      stopPlayback();
       if (ui.step > 0) { ui.step -= 1; render(); }
     });
     document.getElementById("next-step").addEventListener("click", () => {
+      stopPlayback();
       if (ui.run && ui.step < ui.run.steps.length) { ui.step += 1; render(); }
     });
+    document.getElementById("play-step").addEventListener("click", startPlayback);
+    document.getElementById("pause-step").addEventListener("click", stopPlayback);
     document.getElementById("reset-step").addEventListener("click", () => {
+      stopPlayback();
       ui.step = 0;
       render();
     });
     document.querySelectorAll("#strategy-buttons .seg-btn").forEach((button) => {
       button.addEventListener("click", () => {
+        stopPlayback();
         ui.strategy = button.dataset.strategy;
         render();
+      });
+    });
+    document.querySelectorAll("[data-demo]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const code = button.dataset.demo;
+        document.querySelectorAll(".demo-card").forEach((card) => {
+          card.classList.toggle("active", card.dataset.code === code);
+        });
       });
     });
 

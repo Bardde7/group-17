@@ -33,7 +33,7 @@
 ```text
 .
 ├── README.md
-├── index.html          # 交互页面：策略切换 / 单步重置 / 0–639 布局 / 四项指标
+├── index.html          # 交互页面：策略切换 / 单步回放 / 非法操作提示 / 0–639 布局 / 四项指标
 ├── package.json        # Node 以 ES module 方式运行 src/ 下的模块
 ├── data/
 │   ├── ops.json        # G1 常规对照 / G2 碎片致失败 / G3 覆盖三种合并
@@ -60,12 +60,17 @@
 │   ├── compare_G1.md
 │   ├── Day5_首次适应_碎片失败.md
 │   ├── Day5_最佳适应_碎片失败.md
+│   ├── Day5_核对记录.md
+│   ├── Day6_边界_等长.md
+│   ├── Day6_边界_同长.md
 │   ├── Day2_页面读入截图.png
 │   ├── Day3_首次适应按步表.png
 │   ├── Day4_G1_step7_first.png
 │   ├── Day4_G1_step7_best.png
 │   ├── Day5_MIN_step4.png
-│   └── Day5_G2_step7.png
+│   ├── Day5_G2_step7.png
+│   ├── Day6_单步回放.png
+│   └── Day6_非法操作提示.png
 └── verify_ops.py       # 三组输入的独立校验脚本（本地工具）
 ```
 
@@ -100,7 +105,9 @@ python verify_ops.py
 node src/export_trace.js
 ```
 
-页面直接 `import ./src/engine.js`，使用仓库内的正式引擎。页面功能：G1 / G2 / G3 / MIN 切换、首次适应 / 最佳适应切换、单步执行 / 重置、带 0–639 地址的条状布局、四项指标卡（freeTotal / maxFree / freeBlocks / 本步结果）。失败时在“本步结果”和表格“缺口”列显示 `NO_FIT` 与 `申请量 - maxFree`；G2 第 7 步同步显示缺口 10，MIN 第 4 步显示缺口 50。页面不写死“第几步分岔”之类的结论数字，表格、布局和指标都由引擎运行结果生成。
+页面直接 `import ./src/engine.js`，使用仓库内的正式引擎。页面功能：G1 / G2 / G3 / MIN 切换、首次适应 / 最佳适应切换、单步执行 / 重置、自动播放 / 暂停、带 0–639 地址的条状布局、四项指标卡（freeTotal / maxFree / freeBlocks / 本步结果）。失败时在“本步结果”和表格“缺口”列显示 `NO_FIT` 与 `申请量 - maxFree`；G2 第 7 步同步显示缺口 10，MIN 第 4 步显示缺口 50。页面不写死“第几步分岔”之类的结论数字，表格、布局和指标都由引擎运行结果生成。
+
+页面底部有独立的“非法操作提示（独立演示区）”，不修改 G1–G3 / MIN 数据，只使用临时状态演示 DUP_FREE（重复释放）、BAD_SIZE（非正申请）、DUP_ID（重复编号），显示返回码与“状态不变”。
 
 ## 6. 演示地址
 
@@ -112,3 +119,5 @@ Day 4 页面已接入正式引擎 `src/engine.js`，支持策略切换、单步 
 Day 5 页面增加 `data/min_case.json` 预置案例「最小碎片序列」，失败时显示 `NO_FIT` 与缺口；截图见 `docs/Day5_MIN_step4.png`，G2 同步显示缺口见 `docs/Day5_G2_step7.png`。首次适应实跑记录见 `docs/Day5_首次适应_碎片失败.md`（孔晴），最佳适应实跑记录见 `docs/Day5_最佳适应_碎片失败.md`（聂君羽）。
 
 Day 4 收尾：`src/engine.js` 已按验收记录修复 `metrics.result`（G2 第 7 步为 `NO_FIT`），并补齐 `src/export_trace.js` 与 `trace/` 六份轨迹；`node src/export_trace.js` 实跑输出 G1 首分岔第 7 步、G2/G3 两策略 steps 相同。该修复版/轨迹为依据 Day 4 验收记录补齐的版本，官方文件到位后可替换。
+
+Day 6 页面增加自动播放 / 暂停按步推进，以及独立演示区的 DUP_FREE / BAD_SIZE / DUP_ID 提示；截图见 `docs/Day6_单步回放.png`、`docs/Day6_非法操作提示.png`。`docs/` 已并入组长 `Day5_核对记录.md`、杨涵 MIN 主案例裁决、修订后的 Day5 两份对照文档，以及已有的 Day6 边界文档 `Day6_边界_等长.md`、`Day6_边界_同长.md`。
