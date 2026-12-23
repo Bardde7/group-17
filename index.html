@@ -98,6 +98,16 @@
     .fail-row td { background: rgba(248,113,113,.05); }
     .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
     code { background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 6px; }
+    .compare-section { margin: 12px 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11,18,32,.35); }
+    .compare-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    .compare-head h3 { margin: 0; font-size: 14px; }
+    .compare-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+    .compare-controls label { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+    .compare-controls select, .compare-controls input { background: rgba(255,255,255,.04); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font: inherit; }
+    .compare-controls input { width: 64px; }
+    .compare-table { min-width: 720px; }
+    .compare-table td.diff { background: rgba(248,113,113,.14); color: #fecaca; }
+    .compare-table th[scope="row"] { color: var(--muted); width: 100px; }
     .illegal-demo { margin-top: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11,18,32,.35); }
     .illegal-demo h3 { margin: 0 0 4px; font-size: 14px; }
     .demo-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
@@ -181,6 +191,31 @@
         <div class="metric-card"><span class="metric-label">本步结果</span><strong id="metric-result">—</strong></div>
       </div>
 
+      <section class="compare-section">
+        <div class="compare-head">
+          <h3>两策略并列对照</h3>
+          <div class="compare-controls">
+            <label>序列 <select id="compare-group"></select></label>
+            <label>步 <input id="compare-step" type="number" min="0" step="1" value="7" /></label>
+            <span id="compare-note" class="muted"></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>项目</th>
+                <th>首次适应 first</th>
+                <th>最佳适应 best</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body">
+              <tr><td colspan="3">正在准备…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <div class="layout-section">
         <div class="layout-head">
           <h3>内存布局 <span class="muted">0–639</span></h3>
@@ -222,15 +257,15 @@
       </section>
     </section>
 
-    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 6 单步回放 / 非法操作提示</footer>
+    <footer>题目五 · 操作系统原理课内实践 · 角色五（邓海锋）部署 · Day 7 两策略并列对照 / 单步回放 / 非法操作提示</footer>
   </main>
   <script type="module">
     import { initialState, apply, metrics } from "./src/engine.js";
 
-    const GROUP_NAMES = { G1: "常规对照", G2: "碎片致失败", G3: "覆盖三种合并", MIN: "最小碎片序列" };
+    const GROUP_NAMES = { G1: "常规对照", G2: "碎片致失败", G3: "覆盖三种合并", MIN: "最小碎片序列", C: "反例 C", CASE_C: "反例 C" };
     const STRATEGY_NAMES = { first: "首次适应", best: "最佳适应" };
     const PALETTE = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#dc2626", "#0d9488", "#9333ea", "#4f46e5", "#be123c"];
-    const ui = { groups: [], selected: "G1", strategy: "first", step: 0, run: null };
+    const ui = { groups: [], selected: "G1", strategy: "first", step: 0, run: null, compareGroup: "G1", compareStep: 7 };
     let playbackTimer = null;
 
     function colorFor(id) {
@@ -352,6 +387,94 @@
           td.textContent = value;
           tr.appendChild(td);
         });
+        tbody.appendChild(tr);
+      }
+    }
+
+    function resultText(result) {
+      return result ? (result.ok ? "true / OK" : `false / ${result.reason}`) : "初始";
+    }
+
+    function buildCompareControls() {
+      const select = document.getElementById("compare-group");
+      if (!select) return;
+      select.innerHTML = "";
+      for (const group of ui.groups) {
+        const option = document.createElement("option");
+        option.value = group.id;
+        option.textContent = `${group.id} ${GROUP_NAMES[group.id] || ""}`;
+        select.appendChild(option);
+      }
+      if (!ui.groups.some((group) => group.id === ui.compareGroup)) ui.compareGroup = ui.groups[0]?.id || "G1";
+      select.value = ui.compareGroup;
+      select.addEventListener("change", () => {
+        ui.compareGroup = select.value;
+        const group = ui.groups.find((item) => item.id === ui.compareGroup);
+        if (group && ui.compareStep > group.ops.length) ui.compareStep = group.ops.length;
+        renderCompare();
+      });
+      const input = document.getElementById("compare-step");
+      input.addEventListener("change", () => {
+        const value = Number.parseInt(input.value, 10);
+        if (Number.isFinite(value)) {
+          ui.compareStep = Math.max(0, value);
+          renderCompare();
+        }
+      });
+    }
+
+    function renderCompare() {
+      const group = ui.groups.find((item) => item.id === ui.compareGroup) || ui.groups.find((item) => item.id === "G1") || ui.groups[0];
+      if (!group) return;
+      ui.compareGroup = group.id;
+      const runFirst = computeRun(group, "first");
+      const runBest = computeRun(group, "best");
+      ui.compareStep = Math.max(0, Math.min(ui.compareStep, group.ops.length));
+      const select = document.getElementById("compare-group");
+      if (select) select.value = group.id;
+      const input = document.getElementById("compare-step");
+      if (input) {
+        input.max = String(group.ops.length);
+        input.value = String(ui.compareStep);
+      }
+      const step = ui.compareStep;
+      const stateFirst = runFirst.states[step];
+      const stateBest = runBest.states[step];
+      const resultFirst = step > 0 ? runFirst.steps[step - 1] : null;
+      const resultBest = step > 0 ? runBest.steps[step - 1] : null;
+      const mFirst = metrics(stateFirst);
+      const mBest = metrics(stateBest);
+      let firstDiff = null;
+      for (let index = 1; index <= group.ops.length; index++) {
+        if (JSON.stringify(runFirst.states[index]) !== JSON.stringify(runBest.states[index])) {
+          firstDiff = index;
+          break;
+        }
+      }
+      document.getElementById("compare-note").textContent = firstDiff === null ? "两策略全程相同" : `首个不同步：第 ${firstDiff} 步`;
+      const rows = [
+        ["本步结果", resultText(resultFirst), resultText(resultBest)],
+        ["freeTotal", String(mFirst.freeTotal), String(mBest.freeTotal)],
+        ["maxFree", String(mFirst.maxFree), String(mBest.maxFree)],
+        ["freeBlocks", String(mFirst.freeBlocks), String(mBest.freeBlocks)],
+        ["free 块表", freeText(stateFirst.free), freeText(stateBest.free)],
+        ["alloc 表", allocText(stateFirst.alloc), allocText(stateBest.alloc)]
+      ];
+      const tbody = document.getElementById("compare-body");
+      tbody.innerHTML = "";
+      for (const [label, left, right] of rows) {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = label;
+        tr.appendChild(th);
+        const differs = left !== right;
+        for (const value of [left, right]) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          if (differs) td.classList.add("diff");
+          tr.appendChild(td);
+        }
         tbody.appendChild(tr);
       }
     }
@@ -556,6 +679,15 @@
         if (!Array.isArray(opsGroups)) throw new Error("data/ops.json 顶层应为数组");
         const minGroups = Array.isArray(minCase) ? minCase : [minCase];
         ui.groups = [...opsGroups, ...minGroups];
+        try {
+          const caseResponse = await fetch("data/case_c.json", { cache: "no-store" });
+          if (caseResponse.ok) {
+            const caseC = await caseResponse.json();
+            ui.groups.push(...(Array.isArray(caseC) ? caseC : [caseC]));
+          }
+        } catch (err) {
+          console.info("反例 C 尚未入库，跳过", err);
+        }
 
         const params = new URLSearchParams(location.search);
         const requestedGroup = params.get("group");
@@ -567,8 +699,10 @@
 
         buildOpsList();
         buildGroupTabs();
+        buildCompareControls();
         document.getElementById("data-status").innerHTML = `<span class="dot"></span>已读入 ops.json / min_case.json · 正式引擎`;
         render();
+        renderCompare();
         renderDemoCards();
         updatePlaybackButtons();
         if (params.get("autoplay") === "1") {
