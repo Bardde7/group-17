@@ -1,0 +1,14 @@
+{
+  "id": "C",
+  "ops": [
+    { "type": "alloc", "id": "A1", "size": 200 },
+    { "type": "alloc", "id": "A2", "size": 100 },
+    { "type": "alloc", "id": "A3", "size": 150 },
+    { "type": "alloc", "id": "A4", "size": 190 },
+    { "type": "free", "id": "A1" },
+    { "type": "free", "id": "A3" },
+    { "type": "alloc", "id": "A5", "size": 120 },
+    { "type": "alloc", "id": "A6", "size": 140 },
+    { "type": "alloc", "id": "A7", "size": 70 }
+  ]
+}

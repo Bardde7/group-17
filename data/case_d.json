@@ -1,0 +1,13 @@
+{
+  "id": "D",
+  "note": "备选反例（Day7 聂君羽原 7 步候选），不用于正式反例 C；C 一律用孔晴 9 步序列",
+  "ops": [
+    { "type": "alloc", "id": "A1", "size": 300 },
+    { "type": "alloc", "id": "A2", "size": 240 },
+    { "type": "alloc", "id": "A3", "size": 40 },
+    { "type": "free", "id": "A2" },
+    { "type": "alloc", "id": "A4", "size": 30 },
+    { "type": "free", "id": "A3" },
+    { "type": "alloc", "id": "A5", "size": 300 }
+  ]
+}

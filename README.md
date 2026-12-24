@@ -106,7 +106,9 @@ Day 4 收尾：`src/engine.js` 已按验收记录修复 `metrics.result`（G2 �
 
 Day 6 页面增加自动播放 / 暂停按步推进，以及独立演示区的 DUP_FREE / BAD_SIZE / DUP_ID 提示；截图见 `docs/Day6_单步回放.png`、`docs/Day6_非法操作提示.png`。`docs/` 已并入组长 `Day5_核对记录.md`、修订后的 Day5 两份对照文档、杨涵的 `Day5_最小碎片序列.md`、`Day6_不变量抽查_杨涵.md`，以及 Day6 边界文档 `Day6_边界_等长_孔晴.md`、`Day6_边界_同长_聂君羽.md`。
 
-Day 7 页面增加“两策略并列对照”区块：可选序列和步，左右并排 first / best 的 free 块表、alloc 表、三项指标（freeTotal / maxFree / freeBlocks）与步结果；差异格红色高亮。G1 显示“首个不同步：第 7 步”，G2/G3/MIN 显示“两策略全程相同”。若 `data/case_c.json` 入库，页面会自动多出“反例 C”预设。截图见 `docs/Day7_并列对照.png`。
+Day 7 页面增加“两策略并列对照”区块：可选序列和步，左右并排 first / best 的 free 块表、alloc 表、三项指标（freeTotal / maxFree / freeBlocks）与步结果；差异格红色高亮。G1 显示“首个不同步：第 7 步”，G2/G3/MIN 显示“两策略全程相同”。截图见 `docs/Day7_并列对照.png`。
+
+Day 8 已并入对齐后的 `data/case_c.json`（孔晴 9 步反例，FF 9/9 成功、BF 第 9 步 NO_FIT、缺口 10）、备选 `data/case_d.json`、`tests/verify_counterexample.mjs`（6/6 通过）、Day7 指标统计/反例/复核/周中评审/复核记录，以及 `report/03_最佳适应.md`、`report/04_指标取舍.md`。页面自动出现“反例 C”（9 步）预设，并列对照显示四项指标；已生成 `report/figures/fig1–fig5` 与 `report/图注与截图清单.md`。`report/01`、`report/02` 本机尚未收到。
 
 ## 7. 组长资料包
 
