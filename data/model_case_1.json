@@ -1,0 +1,13 @@
+{
+  "id": "M1",
+  "note": "Day9 交互3 模型（DeepSeek-V4.1-Flash / WorkBuddy 对话）给出的 7 步反例序列，按题目编号规则把模型所写 ①②… 映射为 A1–A6，操作与数字原样未改",
+  "ops": [
+    { "type": "alloc", "id": "A1", "size": 100 },
+    { "type": "alloc", "id": "A2", "size": 100 },
+    { "type": "alloc", "id": "A3", "size": 100 },
+    { "type": "free", "id": "A2" },
+    { "type": "alloc", "id": "A4", "size": 90 },
+    { "type": "alloc", "id": "A5", "size": 100 },
+    { "type": "alloc", "id": "A6", "size": 245 }
+  ]
+}

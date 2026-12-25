@@ -1,0 +1,39 @@
+题目五 Day9 交互3 实跑输出（聂君羽）
+日期：2026-12-25；环境：Node v22.22.2；引擎：主仓库 main@d113799 快照（Day8 交付 zip，与 d113799 一致）
+
+一、反例 C（孔晴 9 步，data/case_c.json）——交互 3 正式核验
+命令：node tests/verify_counterexample.mjs（退出码 0）
+✅ 1) 反例序列合规：id=C、9 步≤20、A1 起编号、无非法输入
+✅ 2) 首次适应：9/9 步全部成功，无 NO_FIT，每步 check=OK
+✅ 3) 最佳适应：第 1–8 步成功、第 9 步 NO_FIT，每步 check=OK
+✅ 4) BF 第 9 步失败：请求 70 ≤ freeTotal 90、maxFree 60、缺口 10、状态不变
+✅ 5) 首次分岔在第 7 步：前 6 步布局相同；第 7 步 FF 取低地址大块、BF 取最小够用块
+✅ 6) 机制：第 8 步后 freeTotal 同为 90、maxFree 80 vs 60；第 9 步 FF 成功、BF 失败
+
+反例 C：FF 9/9 步成功；BF 第 9 步 NO_FIT；freeTotal=90，maxFree=60，缺口=10
+结果：通过 6 项，失败 0 项
+
+二、模型给出的 7 步序列 M1（data/model_case_1.json）——原样实跑
+命令：node tests/verify_model_case.mjs（退出码 0）
+模型序列 M1：FF 6/7 成功；BF 6/7 成功
+首个策略差异步：无（两策略 7 步 free/alloc/used 逐字段相同）
+第 7 步双方同时 NO_FIT：freeTotal=250，maxFree=240，freeBlocks=2，缺口=5
+结果：M1 不是“最佳失败、首次成功”的策略反例（断言全部通过，退出码 0）
+
+逐步对照（与 data/model_case_1.json 对应；由临时逐操作脚本调用 src/engine.js 输出）：
+===== first =====
+step1 {"type":"alloc","id":"A1","size":100} | pick={i:0,s:0,l:640} | OK | free=[100,640)/540 | alloc=A1[0,100) | m={"freeTotal":540,"maxFree":540,"freeBlocks":1,"result":"OK"} | check=OK
+step2 {"type":"alloc","id":"A2","size":100} | pick={i:0,s:100,l:540} | OK | free=[200,640)/440 | alloc=A1[0,100) A2[100,200) | m={"freeTotal":440,"maxFree":440,"freeBlocks":1,"result":"OK"} | check=OK
+step3 {"type":"alloc","id":"A3","size":100} | pick={i:0,s:200,l:440} | OK | free=[300,640)/340 | alloc=A1[0,100) A2[100,200) A3[200,300) | m={"freeTotal":340,"maxFree":340,"freeBlocks":1,"result":"OK"} | check=OK
+step4 {"type":"free","id":"A2"} | pick=null | OK | free=[100,200)/100 [300,640)/340 | alloc=A1[0,100) A3[200,300) | m={"freeTotal":440,"maxFree":340,"freeBlocks":2,"result":"OK"} | check=OK
+step5 {"type":"alloc","id":"A4","size":90} | pick={i:0,s:100,l:100} | OK | free=[190,200)/10 [300,640)/340 | alloc=A1[0,100) A3[200,300) A4[100,190) | m={"freeTotal":350,"maxFree":340,"freeBlocks":2,"result":"OK"} | check=OK
+step6 {"type":"alloc","id":"A5","size":100} | pick={i:1,s:300,l:340} | OK | free=[190,200)/10 [400,640)/240 | alloc=A1[0,100) A3[200,300) A4[100,190) A5[300,400) | m={"freeTotal":250,"maxFree":240,"freeBlocks":2,"result":"OK"} | check=OK
+step7 {"type":"alloc","id":"A6","size":245} | pick=null | NO_FIT | free=[190,200)/10 [400,640)/240 | alloc=A1[0,100) A3[200,300) A4[100,190) A5[300,400) | m={"freeTotal":250,"maxFree":240,"freeBlocks":2,"result":"NO_FIT"} | check=OK
+===== best =====
+step1 {"type":"alloc","id":"A1","size":100} | pick={i:0,s:0,l:640} | OK | free=[100,640)/540 | alloc=A1[0,100) | m={"freeTotal":540,"maxFree":540,"freeBlocks":1,"result":"OK"} | check=OK
+step2 {"type":"alloc","id":"A2","size":100} | pick={i:0,s:100,l:540} | OK | free=[200,640)/440 | alloc=A1[0,100) A2[100,200) | m={"freeTotal":440,"maxFree":440,"freeBlocks":1,"result":"OK"} | check=OK
+step3 {"type":"alloc","id":"A3","size":100} | pick={i:0,s:200,l:440} | OK | free=[300,640)/340 | alloc=A1[0,100) A2[100,200) A3[200,300) | m={"freeTotal":340,"maxFree":340,"freeBlocks":1,"result":"OK"} | check=OK
+step4 {"type":"free","id":"A2"} | pick=null | OK | free=[100,200)/100 [300,640)/340 | alloc=A1[0,100) A3[200,300) | m={"freeTotal":440,"maxFree":340,"freeBlocks":2,"result":"OK"} | check=OK
+step5 {"type":"alloc","id":"A4","size":90} | pick={i:0,s:100,l:100} | OK | free=[190,200)/10 [300,640)/340 | alloc=A1[0,100) A3[200,300) A4[100,190) | m={"freeTotal":350,"maxFree":340,"freeBlocks":2,"result":"OK"} | check=OK
+step6 {"type":"alloc","id":"A5","size":100} | pick={i:1,s:300,l:340} | OK | free=[190,200)/10 [400,640)/240 | alloc=A1[0,100) A3[200,300) A4[100,190) A5[300,400) | m={"freeTotal":250,"maxFree":240,"freeBlocks":2,"result":"OK"} | check=OK
+step7 {"type":"alloc","id":"A6","size":245} | pick=null | NO_FIT | free=[190,200)/10 [400,640)/240 | alloc=A1[0,100) A3[200,300) A4[100,190) A5[300,400) | m={"freeTotal":250,"maxFree":240,"freeBlocks":2,"result":"NO_FIT"} | check=OK

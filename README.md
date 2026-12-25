@@ -110,7 +110,9 @@ Day 7 页面增加“两策略并列对照”区块：可选序列和步，左�
 
 Day 8 已并入对齐后的 `data/case_c.json`（孔晴 9 步反例，FF 9/9 成功、BF 第 9 步 NO_FIT、缺口 10）、备选 `data/case_d.json`、`tests/verify_counterexample.mjs`（6/6 通过）、Day7 指标统计/反例/复核/周中评审/复核记录，以及 `report/03_最佳适应.md`、`report/04_指标取舍.md`。页面自动出现“反例 C”（9 步）预设，并列对照显示四项指标；已生成 `report/figures/fig1–fig5` 与 `report/图注与截图清单.md`。
 
-Day 9 收尾：已并入 `report/01_模型与不变量.md`、`docs/Day7_分岔定位_崔清剑.md`、`docs/Day7_卡点自查.md`、`docs/Day8_复核记录.md`、`docs/Day8_卡点自查.md`、`docs/Day9_任务分配.md`；`report/02_首次适应.md` 等孔晴的标题/commit 修订版，其余作者小改（03/04 的 commit、04 的取值时点）待对应版本到位后并入。
+Day 9 收尾：已并入 `report/01_模型与不变量.md`、`docs/Day7_分岔定位_崔清剑.md`、`docs/Day7_卡点自查.md`、`docs/Day8_复核记录.md`、`docs/Day8_卡点自查.md`、`docs/Day9_任务分配.md`；`report/02_首次适应.md`、`report/03_最佳适应.md`、`report/04_指标取舍.md` 已用修订版（02 标题改为 `# 02 首次适应`，04 已补“取值时点”列，三节证据基线均为 `d113799`）。
+
+Day 9 交互汇总：已并入三段原始记录 `docs/Day9_交互1_杨涵.md`、`docs/Day9_交互2_孔晴.md`、`docs/Day9_交互3_聂君羽.md`，证据 `docs/Day9_交互3_实跑输出.txt`、`data/model_case_1.json`、`tests/verify_model_case.mjs`，以及汇总 `docs/模型交互记录.md`。`tests/verify_model_case.mjs` 与 `tests/verify_counterexample.mjs` 实跑均通过。
 
 ## 7. 组长资料包
 
