@@ -114,6 +114,8 @@ Day 9 收尾：已并入 `report/01_模型与不变量.md`、`docs/Day7_分岔�
 
 Day 9 交互汇总：已并入三段原始记录 `docs/Day9_交互1_杨涵.md`、`docs/Day9_交互2_孔晴.md`、`docs/Day9_交互3_聂君羽.md`，证据 `docs/Day9_交互3_实跑输出.txt`、`data/model_case_1.json`、`tests/verify_model_case.mjs`，以及汇总 `docs/模型交互记录.md`。`tests/verify_model_case.mjs` 与 `tests/verify_counterexample.mjs` 实跑均通过。
 
+Day 10 交叉复核：已并入 `docs/Day9_交互记录抽查.md`、`docs/Day9_卡点自查.md`、`docs/Day10_任务分配.md`、`docs/Day10_交叉复核_崔清剑.md`、`docs/Day10_交叉复核_杨涵.md`、`docs/Day10_交叉复核_孔晴.md`、`docs/Day10_交叉复核_聂君羽.md`、`docs/Day10_交叉复核_邓海锋.md`；杨涵交互1补证版（WorkBuddy，15 步序列）及 `docs/Day9_交互1_杨涵_对话截图.png` 已更新，`docs/模型交互记录.md` 交互1同步改；`report/02`、`report/03`、`report/04` 的末行已更新到“证据基线 d113799；主仓库最新 e694725”。`data/ops.json` 与 Day2 原版 SHA-256 一致，`tests/verify_hand_g3.mjs` 14/14、`tests/verify_check_review.mjs` 通过。
+
 ## 7. 组长资料包
 
 主仓库已按组长 `并入说明.txt` 并入 `题目五_组长整理资料.zip` 的 `docs/`、`hand/`、`tests/`，保留原路径与文件名：`docs/assets/`、`docs/day2/`、`docs/day3/`、`docs/day4/` 均保持。组长资料包提供 4 个 Node 零依赖自检脚本，实跑结果：
